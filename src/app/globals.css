@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Soothely admin design tokens. A clean console look: light grey page,
+   white cards with hairline borders, one blue accent for actions, links
+   and the active nav item. Light is the default; `data-theme="dark"` on
+   <html> (set by the toggle in the top bar) switches to dark.
+   Components use these tokens only — never raw colours or dark: classes.
+   ------------------------------------------------------------------ */
+
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f1f2f4;
+  --ink: #1f2328;
+  --muted: #5f6672;
+  --line: #e3e5e8;
+  --line-strong: #cfd3d8;
+  --accent: #3b5bdb;
+  --accent-hover: #2f4cc4;
+  --on-accent: #ffffff;
+  --accent-text: #3451c7;
+  --allow: #1a7f37;
+  --deny: #cf222e;
+  --hold: #9a6700;
+  --info: #3451c7;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-pop: 0 8px 24px rgb(16 24 40 / 0.12), 0 2px 6px rgb(16 24 40 / 0.06);
+  /* The floating sidebar follows the theme: white in light, dark in dark. */
+  --side-bg: var(--surface);
+  --side-ink: var(--ink);
+  --side-muted: var(--muted);
+  --side-line: var(--line);
+  --side-hover: var(--surface-2);
+  --side-active: color-mix(in oklab, var(--accent) 11%, transparent);
+  --side-active-ink: var(--accent-text);
+  --side-shadow: 0 0 0 1px var(--line), 0 4px 16px rgb(16 24 40 / 0.06);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #111317;
+  --surface: #181b20;
+  --surface-2: #20242a;
+  --ink: #e8eaed;
+  --muted: #9aa1ab;
+  --line: #2a2f36;
+  --line-strong: #3a4049;
+  --accent: #6b86f2;
+  --accent-hover: #8199f5;
+  --on-accent: #0d1020;
+  --accent-text: #93a8ff;
+  --allow: #3fb950;
+  --deny: #f85149;
+  --hold: #d29922;
+  --info: #93a8ff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+  --side-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+}
+
+/* `collapsed:` applies while the desktop sidebar is folded to an icon rail.
+   The attribute is set on <html> before first paint, like the theme. */
+@custom-variant collapsed (:root[data-sidebar='collapsed'] &);
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-allow: var(--allow);
+  --color-deny: var(--deny);
+  --color-hold: var(--hold);
+  --color-info: var(--info);
+  --color-white: #ffffff;
+  --color-side: var(--side-bg);
+  --color-side-ink: var(--side-ink);
+  --color-side-muted: var(--side-muted);
+  --color-side-line: var(--side-line);
+  --color-side-hover: var(--side-hover);
+  --color-side-active: var(--side-active);
+  --color-side-active-ink: var(--side-active-ink);
+  --color-transparent: transparent;
+
+  --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-side: var(--side-shadow);
+
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 25%, transparent);
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-3.5 text-[13px] font-medium text-ink shadow-card transition-colors duration-150 hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-transparent bg-accent text-on-accent hover:bg-accent-hover;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-muted shadow-none hover:bg-surface-2 hover:text-ink;
+  }
+  .btn-danger {
+    @apply text-deny;
+  }
+  .btn-sm {
+    @apply h-8 px-3 text-[12.5px];
+  }
+  .btn-icon {
+    @apply size-9 px-0;
+  }
+  .input {
+    @apply h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-[14px] text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-muted/70;
+    &:focus {
+      @apply border-accent outline-none;
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
+    }
+  }
+  textarea.input {
+    @apply h-auto py-2 leading-relaxed;
+  }
+  select.input {
+    @apply pr-7;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink;
+  }
+  .card {
+    @apply rounded-lg border border-line bg-surface shadow-card;
+  }
+  /* Borderless, softly lifted card for headline figures and charts. */
+  .card-soft {
+    @apply rounded-[20px] bg-surface;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 6px 20px rgb(16 24 40 / 0.05);
+    :root[data-theme='dark'] & {
+      box-shadow: 0 0 0 1px var(--line);
+    }
+  }
+  .chip {
+    @apply inline-flex h-[22px] items-center gap-1 rounded-full px-2.5 text-[12px] font-medium;
+  }
+  .kbd {
+    @apply rounded border border-line-strong bg-surface-2 px-1 font-mono text-[10px] text-muted;
+  }
+  .page-title {
+    @apply text-[22px] font-semibold tracking-tight 2xl:text-[24px];
+  }
+  .link {
+    @apply font-medium text-accent-text hover:underline;
+  }
+  .num {
+    @apply tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
