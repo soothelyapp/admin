@@ -193,3 +193,33 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Sign-in brand panel: the Sooth "night sea", behind the 3D turtle.
+   Fixed brand colours (not themed) — the sea is always deep indigo.
+   ------------------------------------------------------------------ */
+.sooth-sea {
+  background:
+    radial-gradient(120% 90% at 50% 8%, rgba(126, 150, 220, 0.28) 0%, rgba(126, 150, 220, 0) 55%),
+    linear-gradient(180deg, #1b2a4d 0%, #16213a 42%, #111a30 72%, #0d1526 100%);
+}
+/* Soft horizon band where the turtle rests. */
+.sooth-sea::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 42% at 50% 60%, rgba(0, 0, 0, 0) 55%, rgba(8, 12, 24, 0.45) 100%);
+  pointer-events: none;
+}
+/* Idle bob per the mascot guide: a slow 4–6px rise and fall over ~6s. */
+@keyframes sooth-bob {
+  0%, 100% { transform: translateY(-5px); }
+  50% { transform: translateY(5px); }
+}
+.sooth-float {
+  animation: sooth-bob 6s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sooth-float { animation: none; }
+}

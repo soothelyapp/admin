@@ -6,13 +6,13 @@ import { CheckCircle, Info, Warning, WarningCircle } from '@phosphor-icons/react
 import { cn } from '@/lib/format';
 import { CountUp } from '@/components/count-up';
 
-/** The Soothely turtle (brand/logo/soothely-turtle.svg), used in the top bar and on the sign-in page. */
+/** The Sooth brand mark — small version (no blush lines), for the sidebar, top bar and headers. */
 export function Logo({ height = 28, className }: { height?: number; className?: string }) {
-  // The artwork is 2268×1392.
-  const width = Math.round((height * 2268) / 1392);
+  // Brand kit small-mark artwork is 1403.5×842.9.
+  const width = Math.round((height * 14035) / 8429);
   return (
     <Image
-      src="/soothely-turtle.svg"
+      src="/sooth-mark-small.svg"
       alt=""
       width={width}
       height={height}

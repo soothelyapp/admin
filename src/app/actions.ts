@@ -86,3 +86,125 @@ export async function saveSite(sectionKey: string, fieldKeys: string[], _prev: F
   revalidatePath('/website', 'layout');
   return result;
 }
+
+/* ---------------- Content (F43): reads, thoughts, affirmations ---------------- */
+
+type ContentType = 'read' | 'thought' | 'affirmation';
+const CONTENT_PATHS = ['/content'];
+function revalidateContent() {
+  for (const p of CONTENT_PATHS) revalidatePath(p);
+}
+
+/** Add a thought or affirmation (one line of text). */
+export async function addText(type: ContentType, _prev: FormState, form: FormData): Promise<FormState> {
+  const text = String(form.get('text') ?? '').trim();
+  if (!text) return { error: 'Write the text first.' };
+  if (text.length > 240) return { error: 'Keep it to 240 characters.' };
+  const state = await guarded(
+    () => adminApi('/v1/admin/content', { method: 'POST', body: { type, status: 'published', data: { text } } }),
+    'Added and published.',
+  );
+  revalidateContent();
+  return state;
+}
+
+/** Edit the text of a thought or affirmation. */
+export async function editText(id: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const text = String(form.get('text') ?? '').trim();
+  if (!text) return { error: 'Text cannot be empty.' };
+  if (text.length > 240) return { error: 'Keep it to 240 characters.' };
+  const state = await guarded(() => adminApi(`/v1/admin/content/${id}`, { method: 'PATCH', body: { data: { text } } }), 'Saved.');
+  revalidateContent();
+  return state;
+}
+
+/** Create or edit a read. Body is one paragraph per line. */
+export async function saveRead(id: string | null, _prev: FormState, form: FormData): Promise<FormState> {
+  const title = String(form.get('title') ?? '').trim();
+  const topic = String(form.get('topic') ?? '').trim();
+  const icon = String(form.get('icon') ?? '').trim() || 'book-outline';
+  const dek = String(form.get('dek') ?? '').trim();
+  const minutes = Number(form.get('minutes') ?? 0);
+  const body = String(form.get('body') ?? '').split('\n').map((p) => p.trim()).filter(Boolean);
+  if (!title || !topic) return { error: 'Title and topic are required.' };
+  if (!minutes || minutes < 1 || minutes > 60) return { error: 'Reading time must be 1–60 minutes.' };
+  if (body.length === 0) return { error: 'Add at least one paragraph.' };
+  const data = { title, topic, icon, dek, minutes, body };
+  const state = await guarded(
+    () =>
+      id
+        ? adminApi(`/v1/admin/content/${id}`, { method: 'PATCH', body: { data } })
+        : adminApi('/v1/admin/content', { method: 'POST', body: { type: 'read', status: 'published', data } }),
+    id ? 'Saved.' : 'Read created and published.',
+  );
+  revalidateContent();
+  return state;
+}
+
+/** Draft → published → archived. Archiving keeps old favourites valid (the id never changes). */
+export async function setContentStatus(id: string, status: 'draft' | 'published' | 'archived') {
+  const state = await guarded(() => adminApi(`/v1/admin/content/${id}`, { method: 'PATCH', body: { status } }), 'Saved');
+  revalidateContent();
+  return state;
+}
+
+/* ---------------- Onboarding option labels (F43) ---------------- */
+
+/** Rename one onboarding choice. Empty puts the original label back. */
+export async function saveOptionLabel(group: string, key: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const label = String(form.get('label') ?? '').trim();
+  const state = await guarded(
+    () => adminApi(`/v1/admin/options/${group}/${encodeURIComponent(key)}`, { method: 'PATCH', body: { label: label || null } }),
+    label ? 'Label saved.' : 'Reset to the default.',
+  );
+  revalidatePath('/options');
+  return state;
+}
+
+/* ---------------- Promotional email (F46, full admins only) ---------------- */
+
+function emailBody(form: FormData) {
+  const subject = String(form.get('subject') ?? '').trim();
+  const body = String(form.get('body') ?? '').trim();
+  const buttonLabel = String(form.get('buttonLabel') ?? '').trim();
+  const buttonUrl = String(form.get('buttonUrl') ?? '').trim();
+  const out: Record<string, string> = { subject, body };
+  if (buttonLabel || buttonUrl) {
+    out.buttonLabel = buttonLabel;
+    out.buttonUrl = buttonUrl;
+  }
+  return { subject, body, buttonLabel, buttonUrl, payload: out };
+}
+
+export async function sendTestEmail(_prev: FormState, form: FormData): Promise<FormState> {
+  const { subject, body, buttonLabel, buttonUrl, payload } = emailBody(form);
+  if (!subject || !body) return { error: 'Write a subject and a message.' };
+  if (!!buttonLabel !== !!buttonUrl) return { error: 'Give the button both a label and an https link, or neither.' };
+  let to: string | undefined;
+  const state = await guarded(async () => {
+    const r = await adminApi<{ sentTo: string }>('/v1/admin/email/test', { method: 'POST', body: payload });
+    to = r.sentTo;
+  }, 'Test sent');
+  if (state.error) return state;
+  return { ok: `Test email sent to ${to}.` };
+}
+
+export async function sendEmail(_prev: FormState, form: FormData): Promise<FormState> {
+  const { subject, body, buttonLabel, buttonUrl, payload } = emailBody(form);
+  if (!subject || !body) return { error: 'Write a subject and a message.' };
+  if (!!buttonLabel !== !!buttonUrl) return { error: 'Give the button both a label and an https link, or neither.' };
+  let audience: number | undefined;
+  const state = await guarded(async () => {
+    const r = await adminApi<{ campaign: { audience: number } }>('/v1/admin/email', { method: 'POST', body: payload });
+    audience = r.campaign.audience;
+  }, 'Sending');
+  revalidatePath('/email');
+  if (state.error) return state;
+  if (audience === 0) return { error: 'Nobody has opted in to email yet, so nothing was sent.' };
+  return { ok: `Sending to ${audience} ${audience === 1 ? 'person' : 'people'}. Delivery counts appear below.` };
+}
+
+/** One form, two buttons: "Send test to me" and "Send to everyone". */
+export async function submitEmail(_prev: FormState, form: FormData): Promise<FormState> {
+  return String(form.get('intent') ?? '') === 'test' ? sendTestEmail(_prev, form) : sendEmail(_prev, form);
+}

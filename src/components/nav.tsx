@@ -2,12 +2,14 @@
 
 import {
   ArrowSquareOut,
+  Article,
   BellRinging,
   CaretDown,
   CaretLeft,
   ChartBar,
   ChartLineUp,
   DeviceMobile,
+  EnvelopeSimple,
   GearSix,
   GlobeHemisphereWest,
   Lifebuoy,
@@ -15,6 +17,7 @@ import {
   Moon,
   ShareNetwork,
   SignOut,
+  SlidersHorizontal,
   SquaresFour,
   Sun,
   TextAa,
@@ -38,8 +41,9 @@ import { Logo } from '@/components/ui';
  */
 
 export type Workspace = 'app' | 'website';
+export type Role = 'admin' | 'editor';
 
-type Item = { href: string; label: string; icon: Icon };
+type Item = { href: string; label: string; icon: Icon; adminOnly?: boolean };
 
 const APP_ITEMS: Item[] = [
   { href: '/', label: 'Overview', icon: ChartLineUp },
@@ -48,6 +52,16 @@ const APP_ITEMS: Item[] = [
   { href: '/helplines', label: 'Helplines', icon: Lifebuoy },
   { href: '/features', label: 'App features', icon: SquaresFour },
 ];
+
+// Managing what the app shows and sends. Email is full-admins only (editors get 403).
+const APP_MANAGE: Item[] = [
+  { href: '/content', label: 'Content', icon: Article },
+  { href: '/options', label: 'Onboarding labels', icon: SlidersHorizontal },
+  { href: '/email', label: 'Email', icon: EnvelopeSimple, adminOnly: true },
+];
+
+/** Items visible to a role: everything, minus admin-only pages for editors. */
+export const forRole = (items: Item[], role: Role) => items.filter((i) => !i.adminOnly || role === 'admin');
 
 const SECTION_ICONS: Record<string, Icon> = { settings: GearSix, social: ShareNetwork, seo: MagnifyingGlass };
 const WEBSITE_ITEMS: Item[] = [{ href: '/website', label: 'Overview', icon: GlobeHemisphereWest }];
@@ -60,7 +74,7 @@ const WORKSPACES: Record<Workspace, { label: string; icon: Icon; home: string }>
 
 /** Every page, for the sidebar search. */
 const ALL_PAGES: (Item & { ws: Workspace })[] = [
-  ...APP_ITEMS.map((i) => ({ ...i, ws: 'app' as const })),
+  ...[...APP_ITEMS, ...APP_MANAGE].map((i) => ({ ...i, ws: 'app' as const })),
   ...[...WEBSITE_ITEMS, ...WEBSITE_CONTENT].map((i) => ({ ...i, ws: 'website' as const })),
 ];
 
@@ -160,13 +174,14 @@ function SideGroup({ title, children }: { title: string; children: ReactNode }) 
   );
 }
 
-function SideSearch({ onExpand, collapsed }: { onExpand: () => void; collapsed: boolean }) {
+function SideSearch({ onExpand, collapsed, role }: { onExpand: () => void; collapsed: boolean; role: Role }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const query = q.trim().toLowerCase();
-  const results = query ? ALL_PAGES.filter((p) => `${p.label} ${WORKSPACES[p.ws].label}`.toLowerCase().includes(query)) : [];
+  const pages = forRole(ALL_PAGES, role) as (Item & { ws: Workspace })[];
+  const results = query ? pages.filter((p) => `${p.label} ${WORKSPACES[p.ws].label}`.toLowerCase().includes(query)) : [];
 
   // Ctrl/⌘+K or "/" focuses search from anywhere.
   useEffect(() => {
@@ -260,7 +275,7 @@ function SideSearch({ onExpand, collapsed }: { onExpand: () => void; collapsed: 
   );
 }
 
-export function Sidebar({ email, websiteUrl, logout }: { email: string; websiteUrl?: string; logout: () => Promise<void> }) {
+export function Sidebar({ email, role, websiteUrl, logout }: { email: string; role: Role; websiteUrl?: string; logout: () => Promise<void> }) {
   const { pathname, current } = useWorkspace();
   const [sidebar, toggleSidebar] = useSidebar();
   const collapsed = sidebar === 'collapsed';
@@ -295,15 +310,22 @@ export function Sidebar({ email, websiteUrl, logout }: { email: string; websiteU
         </Link>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden px-3 pb-3">
-          <SideSearch onExpand={expand} collapsed={collapsed} />
+          <SideSearch onExpand={expand} collapsed={collapsed} role={role} />
 
           <nav aria-label={WORKSPACES[current].label} className="space-y-4">
             {current === 'app' ? (
-              <SideGroup title="App">
-                {APP_ITEMS.map((i) => (
-                  <SideLink key={i.href} {...i} active={isActive(pathname, i.href)} collapsed={collapsed} />
-                ))}
-              </SideGroup>
+              <>
+                <SideGroup title="App">
+                  {APP_ITEMS.map((i) => (
+                    <SideLink key={i.href} {...i} active={isActive(pathname, i.href)} collapsed={collapsed} />
+                  ))}
+                </SideGroup>
+                <SideGroup title="Manage">
+                  {forRole(APP_MANAGE, role).map((i) => (
+                    <SideLink key={i.href} {...i} active={isActive(pathname, i.href)} collapsed={collapsed} />
+                  ))}
+                </SideGroup>
+              </>
             ) : (
               <>
                 <SideGroup title="Website">
@@ -503,9 +525,9 @@ export function Topbar({ email, logout }: { email: string; logout: () => Promise
 
 /* ---------------- page strip (phones) ---------------- */
 
-export function MobileNav() {
+export function MobileNav({ role }: { role: Role }) {
   const { pathname, current } = useWorkspace();
-  const items = current === 'app' ? APP_ITEMS : [...WEBSITE_ITEMS, ...WEBSITE_CONTENT];
+  const items = current === 'app' ? forRole([...APP_ITEMS, ...APP_MANAGE], role) : [...WEBSITE_ITEMS, ...WEBSITE_CONTENT];
 
   useEffect(() => {
     document.querySelector('[data-mobile-nav] [aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
