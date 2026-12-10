@@ -84,7 +84,27 @@ export async function saveSite(sectionKey: string, fieldKeys: string[], _prev: F
     'Saved. Live on the site on its next load.',
   );
   revalidatePath('/website', 'layout');
+  if (result.ok && !(await refreshWebsite())) {
+    return { ok: 'Saved. The website could not be refreshed now, so it will show the change within the hour.' };
+  }
   return result;
+}
+
+/** The marketing site caches this content; ask it to drop the cache so the save shows on its next load. */
+async function refreshWebsite(): Promise<boolean> {
+  const site = process.env.WEBSITE_URL?.replace(/\/$/, '');
+  const secret = process.env.WEBSITE_REVALIDATE_SECRET;
+  if (!site || !secret) return false;
+  try {
+    const res = await fetch(`${site}/api/revalidate`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${secret}` },
+      signal: AbortSignal.timeout(4000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 /* ---------------- Content (F43): reads, thoughts, affirmations ---------------- */

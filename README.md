@@ -14,6 +14,8 @@ npm run dev     # http://localhost:3000
 
 `API_URL` in `.env.local` points at the backend (default `http://localhost:4000`). Create an admin login in the backend with `npm run admin:create`.
 
+`WEBSITE_URL` is the marketing site's address (sidebar link). With `WEBSITE_REVALIDATE_SECRET` set to the site's `REVALIDATE_SECRET`, saving on `/website` refreshes the site's cache so the change shows on its next load.
+
 ## How sign-in works
 
 The login form posts to a Server Action, which asks the backend for a token and stores it in an httpOnly cookie. The browser never sees the token. Every page and action calls the backend from the server with that token, and the backend checks it on every request. `src/proxy.ts` only redirects signed-out visitors to `/login`.
