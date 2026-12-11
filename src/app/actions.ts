@@ -213,11 +213,32 @@ export async function sendEmail(_prev: FormState, form: FormData): Promise<FormS
   const { subject, body, buttonLabel, buttonUrl, payload } = emailBody(form);
   if (!subject || !body) return { error: 'Write a subject and a message.' };
   if (!!buttonLabel !== !!buttonUrl) return { error: 'Give the button both a label and an https link, or neither.' };
+  // Optional list from an uploaded CSV. The backend still only emails verified, opted-in people on it.
+  let recipients: string[] | undefined;
+  const raw = String(form.get('recipients') ?? '');
+  if (raw) {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed) || parsed.some((e) => typeof e !== 'string')) return { error: 'The uploaded list could not be read. Upload the CSV again.' };
+      recipients = parsed as string[];
+    } catch {
+      return { error: 'The uploaded list could not be read. Upload the CSV again.' };
+    }
+  }
   let audience: number | undefined;
+  let listed: number | null = null;
   const state = await guarded(async () => {
-    const r = await adminApi<{ campaign: { audience: number } }>('/v1/admin/email', { method: 'POST', body: payload });
+    const r = await adminApi<{ campaign: { audience: number }; listed: number | null }>('/v1/admin/email', {
+      method: 'POST',
+      body: recipients ? { ...payload, recipients } : payload,
+    });
     audience = r.campaign.audience;
+    listed = r.listed;
   }, 'Sending');
+  if (!state.error && listed !== null && audience === 0) {
+    revalidatePath('/email');
+    return { error: `None of the ${listed} addresses in your file are verified, opted-in members, so nothing was sent.` };
+  }
   revalidatePath('/email');
   if (state.error) return state;
   if (audience === 0) return { error: 'Nobody has opted in to email yet, so nothing was sent.' };
