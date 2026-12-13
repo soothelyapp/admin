@@ -44,6 +44,26 @@ export default async function OverviewPage() {
           ))}
         </div>
 
+        <Section
+          title="Consent"
+          description="How many people said yes to each optional use of their data. Counts only: who said yes is never shown. Research datasets may only include people counted here."
+        >
+          <ul className="divide-y divide-line">
+            {[
+              ['consent_research', 'Said yes to research'],
+              ['consent_analytics', 'Said yes to usage stats'],
+            ].map(([key, label]) => (
+              <li key={key} className="flex items-center justify-between px-5 py-3">
+                <p className="text-[13.5px] font-medium">{label}</p>
+                <p className="text-[13.5px] tabular-nums">
+                  {n(key) ?? '—'}
+                  {share(n(key)) ? <span className="ml-2 text-[13px] text-muted">{share(n(key))} of installs</span> : null}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
         {planned.length ? (
           <Section
             title="Engagement"
