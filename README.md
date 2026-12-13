@@ -16,6 +16,8 @@ npm run dev     # http://localhost:3000
 
 `WEBSITE_URL` is the marketing site's address (sidebar link). With `WEBSITE_REVALIDATE_SECRET` set to the site's `REVALIDATE_SECRET`, saving on `/website` refreshes the site's cache so the change shows on its next load.
 
+`NEXT_PUBLIC_SENTRY_DSN` (browser) and `SENTRY_DSN` (server, optional; falls back to the public one) turn on Sentry error reports in production. Empty = off. Errors only, with emails, tokens, cookies and query strings removed (`src/lib/sentry.ts`). Set them in Vercel's project settings.
+
 ## How sign-in works
 
 The login form posts to a Server Action, which asks the backend for a token and stores it in an httpOnly cookie. The browser never sees the token. Every page and action calls the backend from the server with that token, and the backend checks it on every request. `src/proxy.ts` only redirects signed-out visitors to `/login`.
