@@ -21,6 +21,7 @@ import {
   SquaresFour,
   Sun,
   TextAa,
+  Waveform,
   type Icon,
 } from '@phosphor-icons/react';
 import Link from 'next/link';
@@ -56,6 +57,7 @@ const APP_ITEMS: Item[] = [
 // Managing what the app shows and sends. Email is full-admins only (editors get 403).
 const APP_MANAGE: Item[] = [
   { href: '/content', label: 'Content', icon: Article },
+  { href: '/audio', label: 'Narration', icon: Waveform },
   { href: '/options', label: 'Onboarding labels', icon: SlidersHorizontal },
   { href: '/email', label: 'Email', icon: EnvelopeSimple, adminOnly: true },
 ];

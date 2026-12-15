@@ -181,6 +181,35 @@ export async function saveOptionLabel(group: string, key: string, _prev: FormSta
   return state;
 }
 
+/* ---------------- Guided-reset narration (F20–F22) ---------------- */
+
+/** Mints a short-lived backend upload URL so large files skip Vercel's 4.5 MB request limit. */
+export async function getAudioUploadTicket(
+  feeling: string,
+  voice: string,
+  duration: number | null,
+): Promise<{ uploadUrl?: string; error?: string }> {
+  try {
+    const { uploadUrl } = await adminApi<{ uploadUrl: string; expiresAt: string }>(
+      `/v1/admin/audio/${encodeURIComponent(feeling)}/${encodeURIComponent(voice)}/ticket`,
+      { method: 'POST', body: duration ? { duration } : {} },
+    );
+    return { uploadUrl };
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) redirect('/logout');
+    return { error: e instanceof ApiError ? e.message : 'Could not start upload. Try again.' };
+  }
+}
+
+export async function setAudioStatus(feeling: string, voice: string, status: 'draft' | 'published'): Promise<FormState> {
+  const state = await guarded(
+    () => adminApi(`/v1/admin/audio/${encodeURIComponent(feeling)}/${encodeURIComponent(voice)}`, { method: 'PATCH', body: { status } }),
+    status === 'published' ? 'Published. Phones get it next time the app opens.' : 'Unpublished. The app goes back to the demo narration.',
+  );
+  revalidatePath('/audio');
+  return state;
+}
+
 /* ---------------- Promotional email (F46, full admins only) ---------------- */
 
 function emailBody(form: FormData) {
