@@ -12,7 +12,7 @@ export default async function WebsitePage() {
 
   return (
     <>
-      <PageHeader title="Website" description="Edit the marketing site’s content. Changes are live on its next load — no redeploy." />
+      <PageHeader title="Website" description="Edit the marketing site’s content. Changes are live on its next load, with no redeploy." />
       <div className="space-y-6">
         {error ? <Notice tone="bad">{error}</Notice> : null}
         <Notice tone="info">
@@ -31,7 +31,7 @@ export default async function WebsitePage() {
                 return (
                   <div key={f.key} className="flex gap-4 px-5 py-3 text-[13.5px]">
                     <dt className="w-44 shrink-0 text-muted">{f.label}</dt>
-                    <dd className="min-w-0 flex-1 truncate">{v || <span className="text-muted/50">—</span>}</dd>
+                    <dd className="min-w-0 flex-1 truncate">{v || <span className="text-muted">-</span>}</dd>
                   </div>
                 );
               })}

@@ -1,41 +1,99 @@
-import type { Metric } from '@/lib/api';
+import type { Metric, Trends } from '@/lib/api';
 import { load } from '@/lib/admin-data';
-import { ArrowUpRight, DownloadSimple, Pulse, UserCheck, UserPlus } from '@phosphor-icons/react/dist/ssr';
-import { PageHeader, KpiCard, Section, Badge, Notice } from '@/components/ui';
+import { parseDays } from '@/lib/format';
+import { ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
+import { PageHeader, StatGroup, Section, Badge, Notice } from '@/components/ui';
 import { BreakdownCard } from '@/components/charts';
+import {
+  filterPlannedMetrics,
+  GettingStartedCard,
+  RangeControl,
+  TrendCard,
+  TrendsNotice,
+} from '@/components/trends';
 
 export const metadata = { title: 'Overview' };
 
-export default async function OverviewPage() {
-  const { data, error } = await load<{ metrics: Metric[] }>('/v1/admin/metrics');
+export default async function OverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ days?: string | string[] }>;
+}) {
+  const sp = await searchParams;
+  const days = parseDays(sp.days);
+
+  const [{ data, error }, trendsRes] = await Promise.all([
+    load<{ metrics: Metric[] }>('/v1/admin/metrics'),
+    load<Trends>(`/v1/admin/trends?days=${days}`),
+  ]);
+
+  const trends = trendsRes.data;
   const metrics = data?.metrics ?? [];
   const scalar = (key: string) => metrics.find((m): m is Extract<Metric, { kind: 'scalar' }> => m.kind === 'scalar' && m.key === key);
   const breakdown = (key: string) => metrics.find((m): m is Extract<Metric, { kind: 'breakdown' }> => m.kind === 'breakdown' && m.key === key);
-  const planned = metrics.filter((m): m is Extract<Metric, { kind: 'planned' }> => m.kind === 'planned');
+  const planned = filterPlannedMetrics(
+    metrics.filter((m): m is Extract<Metric, { kind: 'planned' }> => m.kind === 'planned'),
+    Boolean(trends),
+  );
 
   const n = (key: string) => scalar(key)?.value;
   const installs = n('installs');
   // Share of all installs, as a whole percent. Only real ratios: the backend has no previous period to compare against.
   const share = (v?: number) => (v != null && installs ? `${Math.round((v / installs) * 100)}%` : undefined);
   const totals = [
-    { key: 'installs', label: 'App installs', icon: DownloadSimple, badge: n('new7') ? `+${n('new7')}` : undefined, badgeIcon: ArrowUpRight, badgeTitle: 'New installs in the last 7 days' },
-    { key: 'onboarded', label: 'Finished onboarding', icon: UserCheck, badge: share(n('onboarded')), badgeTitle: 'Of all installs' },
-    { key: 'new7', label: 'New, last 7 days', icon: UserPlus, badge: share(n('new7')), badgeTitle: 'Of all installs' },
-    { key: 'active7', label: 'Opened, last 7 days', icon: Pulse, badge: share(n('active7')), badgeTitle: 'Of all installs' },
+    { key: 'installs', label: 'App installs', value: n('installs') ?? '-', badge: n('new7') ? `+${n('new7')}` : undefined, badgeIcon: ArrowUpRight, badgeTitle: 'New installs in the last 7 days', countUp: true },
+    { key: 'onboarded', label: 'Finished onboarding', value: n('onboarded') ?? '-', badge: share(n('onboarded')), badgeTitle: 'Of all installs', countUp: true },
+    { key: 'new7', label: 'New, last 7 days', value: n('new7') ?? '-', badge: share(n('new7')), badgeTitle: 'Of all installs', countUp: true },
+    { key: 'active7', label: 'Opened, last 7 days', value: n('active7') ?? '-', badge: share(n('active7')), badgeTitle: 'Of all installs', countUp: true },
   ];
   const charts = ['goal', 'look', 'voice', 'appearance'].map(breakdown).filter(Boolean) as Extract<Metric, { kind: 'breakdown' }>[];
 
+  const usageMax = trends
+    ? trends.series.reduce((max, p) => Math.max(max, p.resets, p.walks, p.reads), 0)
+    : 0;
+
   return (
     <>
-      <PageHeader title="Overview" description="Usage totals and top preferences. Individual answers are never shown here." />
-      <div className="space-y-5">
+      <PageHeader
+        title="Overview"
+        description="Usage totals and top preferences. Individual answers are never shown here."
+        actions={<RangeControl days={days} basePath="/" />}
+      />
+      <div className="space-y-6">
         {error ? <Notice tone="bad">{error}</Notice> : null}
+        {trendsRes.error && trendsRes.error !== error ? (
+          <TrendsNotice error={trendsRes.error} status={trendsRes.status} />
+        ) : null}
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {totals.map(({ key, ...t }) => (
-            <KpiCard key={key} {...t} value={n(key) ?? '—'} />
-          ))}
-        </div>
+        <StatGroup items={totals} />
+
+        {trends ? (
+          <>
+            <div className="space-y-3">
+              <h2 className="text-[15px] font-semibold tracking-tight">People</h2>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <TrendCard title="Daily active people" trends={trends} seriesKey="active" variant="line" />
+                <TrendCard title="New users" trends={trends} seriesKey="newUsers" variant="columns" />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <h2 className="text-[15px] font-semibold tracking-tight">What people use</h2>
+                <p className="mt-0.5 text-[13px] text-muted">
+                  Finished per day. All three charts use the same scale, so you can compare them directly.
+                </p>
+              </div>
+              <div className="grid gap-4 lg:grid-cols-3">
+                <TrendCard title="Resets" trends={trends} seriesKey="resets" variant="columns" sharedMax={usageMax} />
+                <TrendCard title="Walks" trends={trends} seriesKey="walks" variant="columns" sharedMax={usageMax} />
+                <TrendCard title="Reads" trends={trends} seriesKey="reads" variant="columns" sharedMax={usageMax} />
+              </div>
+            </div>
+
+            <GettingStartedCard funnel={trends.funnel} />
+          </>
+        ) : null}
 
         <div className="grid gap-4 lg:grid-cols-2">
           {charts.map((b, i) => (
@@ -56,7 +114,7 @@ export default async function OverviewPage() {
               <li key={key} className="flex items-center justify-between px-5 py-3">
                 <p className="text-[13.5px] font-medium">{label}</p>
                 <p className="text-[13.5px] tabular-nums">
-                  {n(key) ?? '—'}
+                  {n(key) ?? '-'}
                   {share(n(key)) ? <span className="ml-2 text-[13px] text-muted">{share(n(key))} of installs</span> : null}
                 </p>
               </li>

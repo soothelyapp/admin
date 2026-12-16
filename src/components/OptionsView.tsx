@@ -31,7 +31,7 @@ function OptionRow({ group, item }: { group: string; item: OptionItem }) {
         placeholder={item.defaultLabel}
         maxLength={60}
         aria-label={`Label for ${item.key}`}
-        className="input h-9 min-w-[180px] flex-1"
+        className="input w-full sm:min-w-[180px] sm:flex-1"
       />
       <button type="submit" disabled={pending} className="btn btn-sm">{pending ? 'Saving…' : 'Save'}</button>
       {overridden ? (

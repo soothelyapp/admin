@@ -24,7 +24,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
         description="Reads, Thought for the Day and affirmations. Published items reach the app on its next launch; archiving hides an item but keeps old favourites valid."
       />
 
-      <div role="tablist" aria-label="Content type" className="mb-5 inline-flex items-center gap-0.5 rounded-lg border border-line bg-surface p-1 shadow-card">
+      <div role="tablist" aria-label="Content type" className="mb-5 inline-flex items-center gap-0.5 rounded-lg border border-line bg-surface p-1">
         {TABS.map((t) => {
           const on = t.type === type;
           return (
@@ -34,8 +34,8 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
               role="tab"
               aria-selected={on}
               className={cn(
-                'flex h-8 items-center rounded-md px-3.5 text-[13px] font-medium transition-colors',
-                on ? 'bg-accent/10 text-accent-text' : 'text-muted hover:bg-surface-2 hover:text-ink',
+                'flex h-10 items-center rounded-md px-3.5 text-[13px] font-medium transition-colors md:h-8',
+                on ? 'bg-surface-2 text-ink' : 'text-muted hover:bg-surface-2/60 hover:text-ink',
               )}
             >
               {t.label}

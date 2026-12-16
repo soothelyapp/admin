@@ -9,18 +9,18 @@ function AddForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(addHelpline, {});
   return (
     <form action={action} className="p-5">
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <div className="min-w-0">
           <label className="label" htmlFor="h-name">Name</label>
-          <input id="h-name" name="name" required maxLength={60} className="input w-48" />
+          <input id="h-name" name="name" required maxLength={60} className="input w-full sm:w-48" />
         </div>
         <div className="min-w-0">
           <label className="label" htmlFor="h-number">Number</label>
-          <input id="h-number" name="number" required maxLength={20} inputMode="tel" className="input w-40" />
+          <input id="h-number" name="number" required maxLength={20} inputMode="tel" className="input w-full sm:w-40" />
         </div>
         <div className="min-w-0 flex-1">
           <label className="label" htmlFor="h-note">Note <span className="font-normal text-muted">(optional)</span></label>
-          <input id="h-note" name="note" maxLength={120} placeholder="24×7 · Free" className="input min-w-[180px]" />
+          <input id="h-note" name="note" maxLength={120} placeholder="24×7 · Free" className="input w-full sm:min-w-[180px]" />
         </div>
         <button type="submit" disabled={pending} className="btn btn-primary">
           {pending ? 'Adding…' : 'Add helpline'}
@@ -39,7 +39,7 @@ export function HelplinesView({ helplines }: { helplines: Helpline[] }) {
         <div className="overflow-x-auto">
           <table className="w-full text-[13.5px]">
             <thead>
-              <tr className="border-b border-line bg-surface-2 text-left text-[12.5px] text-muted">
+              <tr className="border-b border-line bg-surface-2 text-left text-[12px] text-muted">
                 <th className="px-5 py-2.5 font-medium">Name</th>
                 <th className="px-5 py-2.5 font-medium">Number</th>
                 <th className="px-5 py-2.5 font-medium">Note</th>
@@ -49,17 +49,17 @@ export function HelplinesView({ helplines }: { helplines: Helpline[] }) {
             </thead>
             <tbody className="divide-y divide-line">
               {helplines.map((h) => (
-                <tr key={h.id} className="transition-colors hover:bg-surface-2/60">
-                  <td className="px-5 py-3 font-medium">{h.name}</td>
-                  <td className="num px-5 py-3">{h.display ?? h.number}</td>
-                  <td className="px-5 py-3 text-muted">{h.note}</td>
-                  <td className="px-5 py-3">
+                <tr key={h.id} className="h-11 transition-colors hover:bg-surface-2">
+                  <td className="px-5 py-2 font-medium">{h.name}</td>
+                  <td className="num px-5 py-2">{h.display ?? h.number}</td>
+                  <td className="px-5 py-2 text-muted">{h.note}</td>
+                  <td className="px-5 py-2">
                     <Badge tone={h.isActive ? 'good' : 'neutral'}>
                       <span aria-hidden className="size-1.5 rounded-full bg-current" />
                       {h.isActive ? 'Shown' : 'Hidden'}
                     </Badge>
                   </td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-5 py-2 text-right">
                     <form action={setHelplineActive.bind(null, h.id, !h.isActive)}>
                       <button type="submit" className="btn btn-sm">{h.isActive ? 'Hide' : 'Show'}</button>
                     </form>

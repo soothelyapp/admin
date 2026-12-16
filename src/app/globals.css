@@ -1,62 +1,62 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Soothely admin design tokens. A clean console look: light grey page,
-   white cards with hairline borders, one blue accent for actions, links
-   and the active nav item. Light is the default; `data-theme="dark"` on
-   <html> (set by the toggle in the top bar) switches to dark.
-   Components use these tokens only — never raw colours or dark: classes.
+   Soothely admin design tokens. Flat, calm console look: neutral
+   hairline-bordered surfaces, zero card shadows or gradients, blue for
+   links and data charts, and orange reserved sparingly for primary
+   actions, active navigation icons, and focus rings. Light is the
+   default; `data-theme="dark"` on <html> (set by the theme toggle)
+   switches to dark.
+   Components use these tokens only - never raw colours or dark: classes.
    ------------------------------------------------------------------ */
 
 :root {
-  --bg: #f4f5f7;
+  --bg: #fafafa;
   --surface: #ffffff;
-  --surface-2: #f1f2f4;
-  --ink: #1f2328;
-  --muted: #5f6672;
-  --line: #e3e5e8;
-  --line-strong: #cfd3d8;
-  --accent: #3b5bdb;
-  --accent-hover: #2f4cc4;
+  --surface-2: #f4f4f5;
+  --ink: #18181b;
+  --muted: #5b5f66;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --accent: #c2470a;
+  --accent-hover: #a83c07;
   --on-accent: #ffffff;
-  --accent-text: #3451c7;
+  --accent-text: #1d5fb8;
   --allow: #1a7f37;
   --deny: #cf222e;
   --hold: #9a6700;
-  --info: #3451c7;
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.04);
-  --shadow-pop: 0 8px 24px rgb(16 24 40 / 0.12), 0 2px 6px rgb(16 24 40 / 0.06);
-  /* The floating sidebar follows the theme: white in light, dark in dark. */
+  --info: #1d5fb8;
+  --chart: #1d5fb8;
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
+  /* Attached sidebar shares the surface colour with a right hairline. */
   --side-bg: var(--surface);
   --side-ink: var(--ink);
   --side-muted: var(--muted);
   --side-line: var(--line);
   --side-hover: var(--surface-2);
-  --side-active: color-mix(in oklab, var(--accent) 11%, transparent);
-  --side-active-ink: var(--accent-text);
-  --side-shadow: 0 0 0 1px var(--line), 0 4px 16px rgb(16 24 40 / 0.06);
+  --side-active: var(--surface-2);
+  --side-active-ink: var(--ink);
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --bg: #111317;
-  --surface: #181b20;
-  --surface-2: #20242a;
-  --ink: #e8eaed;
-  --muted: #9aa1ab;
-  --line: #2a2f36;
-  --line-strong: #3a4049;
-  --accent: #6b86f2;
-  --accent-hover: #8199f5;
-  --on-accent: #0d1020;
-  --accent-text: #93a8ff;
+  --bg: #111112;
+  --surface: #1a1a1b;
+  --surface-2: #232326;
+  --ink: #ededef;
+  --muted: #a0a3a8;
+  --line: #2d2d30;
+  --line-strong: #3e3e42;
+  --accent: #f6853b;
+  --accent-hover: #f99b5c;
+  --on-accent: #1a0e05;
+  --accent-text: #7db3f5;
   --allow: #3fb950;
   --deny: #f85149;
   --hold: #d29922;
-  --info: #93a8ff;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --info: #7db3f5;
+  --chart: #7db3f5;
   --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
-  --side-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.35);
   color-scheme: dark;
 }
 
@@ -81,6 +81,7 @@
   --color-deny: var(--deny);
   --color-hold: var(--hold);
   --color-info: var(--info);
+  --color-chart: var(--chart);
   --color-white: #ffffff;
   --color-side: var(--side-bg);
   --color-side-ink: var(--side-ink);
@@ -91,9 +92,7 @@
   --color-side-active-ink: var(--side-active-ink);
   --color-transparent: transparent;
 
-  --shadow-card: var(--shadow);
   --shadow-pop: var(--shadow-pop);
-  --shadow-side: var(--side-shadow);
 
   --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -124,28 +123,30 @@ body {
 
 @layer components {
   .btn {
-    @apply inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-3.5 text-[13px] font-medium text-ink shadow-card transition-colors duration-150 hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-line-strong bg-surface px-3.5 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-50 md:h-9;
   }
   .btn-primary {
     @apply border-transparent bg-accent text-on-accent hover:bg-accent-hover;
   }
   .btn-ghost {
-    @apply border-transparent bg-transparent text-muted shadow-none hover:bg-surface-2 hover:text-ink;
+    @apply border-transparent bg-transparent text-muted hover:bg-surface-2 hover:text-ink;
   }
   .btn-danger {
-    @apply text-deny;
+    @apply text-deny hover:bg-deny/10;
   }
   .btn-sm {
-    @apply h-8 px-3 text-[12.5px];
+    @apply h-10 px-3 text-[12.5px] md:h-8;
   }
   .btn-icon {
-    @apply size-9 px-0;
+    @apply size-10 px-0 md:size-9;
   }
   .input {
-    @apply h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-[14px] text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-muted/70;
+    @apply h-10 w-full rounded-md border border-line-strong bg-surface px-3 text-[14px] text-ink transition-colors duration-150 placeholder:text-muted md:h-9;
     &:focus {
-      @apply border-accent outline-none;
-      box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
+      @apply border-accent;
+    }
+    &:focus:not(:focus-visible) {
+      outline: none;
     }
   }
   textarea.input {
@@ -158,15 +159,10 @@ body {
     @apply mb-1.5 block text-[13px] font-medium text-ink;
   }
   .card {
-    @apply rounded-lg border border-line bg-surface shadow-card;
+    @apply rounded-lg border border-line bg-surface;
   }
-  /* Borderless, softly lifted card for headline figures and charts. */
   .card-soft {
-    @apply rounded-[20px] bg-surface;
-    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 6px 20px rgb(16 24 40 / 0.05);
-    :root[data-theme='dark'] & {
-      box-shadow: 0 0 0 1px var(--line);
-    }
+    @apply rounded-lg border border-line bg-surface;
   }
   .chip {
     @apply inline-flex h-[22px] items-center gap-1 rounded-full px-2.5 text-[12px] font-medium;
@@ -175,7 +171,7 @@ body {
     @apply rounded border border-line-strong bg-surface-2 px-1 font-mono text-[10px] text-muted;
   }
   .page-title {
-    @apply text-[22px] font-semibold tracking-tight 2xl:text-[24px];
+    @apply text-[24px] font-semibold leading-tight tracking-tight;
   }
   .link {
     @apply font-medium text-accent-text hover:underline;
@@ -194,32 +190,10 @@ body {
   }
 }
 
-/* ------------------------------------------------------------------
-   Sign-in brand panel: the Sooth "night sea", behind the 3D turtle.
-   Fixed brand colours (not themed) — the sea is always deep indigo.
-   ------------------------------------------------------------------ */
-.sooth-sea {
-  background:
-    radial-gradient(120% 90% at 50% 8%, rgba(126, 150, 220, 0.28) 0%, rgba(126, 150, 220, 0) 55%),
-    linear-gradient(180deg, #1b2a4d 0%, #16213a 42%, #111a30 72%, #0d1526 100%);
-}
-/* Soft horizon band where the turtle rests. */
-.sooth-sea::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(70% 42% at 50% 60%, rgba(0, 0, 0, 0) 55%, rgba(8, 12, 24, 0.45) 100%);
-  pointer-events: none;
-}
-/* Idle bob per the mascot guide: a slow 4–6px rise and fall over ~6s. */
-@keyframes sooth-bob {
-  0%, 100% { transform: translateY(-5px); }
-  50% { transform: translateY(5px); }
-}
-.sooth-float {
-  animation: sooth-bob 6s ease-in-out infinite;
-  will-change: transform;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sooth-float { animation: none; }
+/* Faint dotted grid for the sign-in background, fading out toward the centre. */
+.login-grid {
+  background-image: radial-gradient(var(--line) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 50%, transparent 20%, black 85%);
+  mask-image: radial-gradient(ellipse 65% 60% at 50% 50%, transparent 20%, black 85%);
 }

@@ -7,21 +7,37 @@ import { TOKEN_COOKIE, ApiError, adminApi, api } from '@/lib/api';
 
 export type FormState = { error?: string; ok?: string };
 
+async function setAdminCookie(token: string) {
+  (await cookies()).set(TOKEN_COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 12 * 60 * 60, // matches the backend's 12-hour admin token
+  });
+}
+
 export async function login(_prev: FormState, form: FormData): Promise<FormState> {
   const email = String(form.get('email') ?? '').trim();
   const password = String(form.get('password') ?? '');
   if (!email || !password) return { error: 'Enter your email and password.' };
   try {
     const { token } = await api<{ token: string }>('/v1/admin/auth/login', { method: 'POST', body: { email, password } });
-    (await cookies()).set(TOKEN_COOKIE, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 12 * 60 * 60, // matches the backend's 12-hour admin token
-    });
+    await setAdminCookie(token);
   } catch (e) {
     return { error: e instanceof ApiError ? e.message : 'Sign-in failed. Try again.' };
+  }
+  redirect('/');
+}
+
+export async function loginWithGoogle(credential: string): Promise<FormState> {
+  const idToken = typeof credential === 'string' ? credential.trim() : '';
+  if (!idToken) return { error: 'Google sign-in did not return a credential.' };
+  try {
+    const { token } = await api<{ token: string }>('/v1/admin/auth/google', { method: 'POST', body: { idToken } });
+    await setAdminCookie(token);
+  } catch (e) {
+    return { error: e instanceof ApiError ? e.message : 'Google sign-in failed. Try again.' };
   }
   redirect('/');
 }

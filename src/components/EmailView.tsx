@@ -80,7 +80,7 @@ function Compose({ audience }: { audience: number }) {
         Each email carries an unsubscribe link.
       </Notice>
 
-      <div className="rounded-xl border border-line bg-surface-2/50 p-4">
+      <div className="rounded-lg border border-line bg-surface-2 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[14px] font-semibold">Send to a list (optional)</p>
@@ -103,7 +103,7 @@ function Compose({ audience }: { audience: number }) {
           </div>
         </div>
         {list ? (
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-2 text-[13px]">
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-line bg-surface px-3 py-2 text-[13px]">
             <span className="min-w-0 truncate">
               <strong>{list.name}</strong> · {list.emails.length} {list.emails.length === 1 ? 'address' : 'addresses'} found
             </span>
@@ -171,7 +171,7 @@ export function EmailView({ audience, campaigns }: { audience: number; campaigns
         <div className="overflow-x-auto">
           <table className="w-full text-[13.5px]">
             <thead>
-              <tr className="border-b border-line bg-surface-2 text-left text-[12.5px] text-muted">
+              <tr className="border-b border-line bg-surface-2 text-left text-[12px] text-muted">
                 <th className="px-5 py-2.5 font-medium">Subject</th>
                 <th className="px-5 py-2.5 font-medium">Status</th>
                 <th className="px-5 py-2.5 font-medium">Audience</th>
@@ -182,13 +182,13 @@ export function EmailView({ audience, campaigns }: { audience: number; campaigns
             </thead>
             <tbody className="divide-y divide-line">
               {campaigns.map((c) => (
-                <tr key={c.id} className="transition-colors hover:bg-surface-2/60">
-                  <td className="max-w-[280px] truncate px-5 py-3 font-medium">{c.subject}</td>
-                  <td className="px-5 py-3"><Badge tone={c.status === 'sent' ? 'good' : 'warn'}>{c.status}</Badge></td>
-                  <td className="num px-5 py-3">{c.audience}</td>
-                  <td className="num px-5 py-3">{c.sent}</td>
-                  <td className="num px-5 py-3">{c.failed || '—'}</td>
-                  <td className="px-5 py-3 text-muted">{when(c.createdAt)}</td>
+                <tr key={c.id} className="h-11 transition-colors hover:bg-surface-2">
+                  <td className="max-w-[280px] truncate px-5 py-2.5 font-medium">{c.subject}</td>
+                  <td className="px-5 py-2.5"><Badge tone={c.status === 'sent' ? 'good' : 'warn'}>{c.status}</Badge></td>
+                  <td className="num px-5 py-2.5">{c.audience}</td>
+                  <td className="num px-5 py-2.5">{c.sent}</td>
+                  <td className="num px-5 py-2.5">{c.failed || '-'}</td>
+                  <td className="px-5 py-2.5 text-muted">{when(c.createdAt)}</td>
                 </tr>
               ))}
               {campaigns.length === 0 ? (

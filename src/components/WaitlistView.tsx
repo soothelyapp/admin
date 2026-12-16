@@ -105,7 +105,7 @@ export function WaitlistView({
           <div className="overflow-x-auto">
             <table className="w-full text-[13.5px]">
               <thead>
-                <tr className="border-b border-line bg-surface-2 text-left text-[12.5px] text-muted">
+                <tr className="border-b border-line bg-surface-2 text-left text-[12px] text-muted">
                   <th className="px-5 py-2.5 font-medium">Email</th>
                   <th className="px-5 py-2.5 font-medium">Source</th>
                   <th className="px-5 py-2.5 font-medium">Joined</th>
@@ -114,14 +114,14 @@ export function WaitlistView({
               </thead>
               <tbody className="divide-y divide-line">
                 {items.map((item) => (
-                  <tr key={item.id} className="transition-colors hover:bg-surface-2/60">
-                    <td className="px-5 py-3 font-medium">{item.email}</td>
-                    <td className="px-5 py-3 text-muted">{item.source || '—'}</td>
-                    <td className="num whitespace-nowrap px-5 py-3 text-muted">
+                  <tr key={item.id} className="h-11 transition-colors hover:bg-surface-2">
+                    <td className="px-5 py-2 font-medium">{item.email}</td>
+                    <td className="px-5 py-2 text-muted">{item.source || '-'}</td>
+                    <td className="num whitespace-nowrap px-5 py-2 text-muted">
                       <LocalDateTime iso={item.createdAt} />
                     </td>
                     {isAdmin ? (
-                      <td className="px-5 py-3 text-right">
+                      <td className="px-5 py-2 text-right">
                         <form action={removeAction}>
                           <input type="hidden" name="id" value={item.id} />
                           <button

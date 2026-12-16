@@ -69,10 +69,10 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 const TONES = {
   neutral: 'bg-surface-2 text-muted',
-  good: 'bg-allow/12 text-allow',
-  bad: 'bg-deny/12 text-deny',
-  warn: 'bg-hold/12 text-hold',
-  info: 'bg-info/12 text-info',
+  good: 'bg-allow/10 text-allow',
+  bad: 'bg-deny/10 text-deny',
+  warn: 'bg-hold/8 text-hold',
+  info: 'bg-info/10 text-info',
   accent: 'bg-accent text-on-accent',
 } as const;
 export type Tone = keyof typeof TONES;
@@ -81,13 +81,32 @@ export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; 
   return <span className={cn('chip whitespace-nowrap', TONES[tone], className)}>{children}</span>;
 }
 
-type StatProps = { label: string; value: ReactNode; hint?: ReactNode; tone?: 'good' | 'bad' };
+type StatProps = {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  tone?: 'good' | 'bad';
+  badge?: ReactNode;
+  badgeIcon?: PhosphorIcon;
+  badgeTitle?: string;
+  countUp?: boolean;
+};
 
-function StatBody({ label, value, hint, tone }: StatProps) {
+function StatBody({ label, value, hint, tone, badge, badgeIcon: BadgeIcon, badgeTitle, countUp }: StatProps) {
   return (
     <>
       <p className="text-[13px] font-medium text-muted">{label}</p>
-      <p className="num mt-1.5 text-[28px] font-semibold leading-none tracking-tight">{value}</p>
+      <div className="mt-2 flex flex-wrap items-baseline gap-2">
+        <p className="num text-[28px] font-semibold leading-none tracking-tight">
+          {countUp && typeof value === 'number' ? <CountUp value={value} /> : value}
+        </p>
+        {badge != null ? (
+          <span title={badgeTitle} className="num inline-flex h-[22px] items-center gap-0.5 rounded-md bg-info/10 px-2 text-[12px] font-medium text-info">
+            {badge}
+            {BadgeIcon ? <BadgeIcon size={12} weight="bold" /> : null}
+          </span>
+        ) : null}
+      </div>
       {hint && <p className={cn('mt-2 text-xs', tone === 'good' ? 'text-allow' : tone === 'bad' ? 'text-deny' : 'text-muted')}>{hint}</p>}
     </>
   );
@@ -102,47 +121,17 @@ export function Stat(props: StatProps) {
   );
 }
 
-/** A headline figure: icon tile and a small badge on top, the number and its label below. */
-export function KpiCard({
-  icon: Icon,
-  label,
-  value,
-  badge,
-  badgeIcon: BadgeIcon,
-  badgeTitle,
-}: {
-  icon: PhosphorIcon;
-  label: string;
-  value: ReactNode;
-  badge?: ReactNode;
-  badgeIcon?: PhosphorIcon;
-  badgeTitle?: string;
-}) {
-  return (
-    <div className="card-soft flex min-h-[148px] flex-col p-5 2xl:min-h-[176px] 2xl:p-6">
-      <div className="flex items-start justify-between gap-3">
-        <Icon size={40} weight="duotone" className="-ml-0.5 shrink-0 text-accent-text" />
-        {badge != null ? (
-          <span title={badgeTitle} className="num inline-flex h-7 items-center gap-1 rounded-lg bg-accent/8 px-2.5 text-[13px] font-semibold text-accent-text">
-            {badge}
-            {BadgeIcon ? <BadgeIcon size={14} weight="bold" /> : null}
-          </span>
-        ) : null}
-      </div>
-      <p className="num mt-auto pt-5 text-[30px] font-semibold leading-none tracking-tight 2xl:text-[34px]">
-        {typeof value === 'number' ? <CountUp value={value} /> : value}
-      </p>
-      <p className="mt-1.5 text-[13px] text-muted">{label}</p>
-    </div>
-  );
-}
-
-/** Several figures in one card, split by hairlines — the console-style summary strip. */
+/** Several figures in one card, split by hairlines -- the console-style summary strip. */
 export function StatGroup({ items }: { items: (StatProps & { key: string })[] }) {
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line shadow-card lg:grid-cols-4">
+    <div
+      className={cn(
+        'grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line',
+        items.length === 3 ? 'sm:grid-cols-3' : 'lg:grid-cols-4',
+      )}
+    >
       {items.map(({ key, ...s }) => (
-        <div key={key} className="bg-surface p-5">
+        <div key={key} className="bg-surface p-4 sm:p-5">
           <StatBody {...s} />
         </div>
       ))}

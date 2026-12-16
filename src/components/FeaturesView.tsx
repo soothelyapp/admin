@@ -14,7 +14,7 @@ const STATUS: Record<Status, { label: string; tone: Tone }> = {
 const GROUPS: Group[] = [
   {
     title: 'Measured now',
-    blurb: 'Straight from onboarding answers and settings. Showing any of them is a one-line change — no new tracking in the app.',
+    blurb: 'Straight from onboarding answers and settings. Showing any of them is a one-line change, with no new tracking in the app.',
     items: [
       { name: 'Looks', detail: 'Lavender, Ocean, Paper & Ink, Sage', status: 'measured' },
       { name: 'Voice preference', detail: 'Female, male or no preference', status: 'measured' },
@@ -29,7 +29,7 @@ const GROUPS: Group[] = [
     blurb: 'Content the admin changes without an app release. Helplines are live today; the rest plug into the same pattern when their tables are added.',
     link: { href: '/helplines', label: 'Manage helplines →' },
     items: [
-      { name: 'Helplines', detail: 'Add, hide or show — live now', status: 'live' },
+      { name: 'Helplines', detail: 'Add, hide or show (live now)', status: 'live' },
       { name: 'Reads', detail: 'Short articles library', status: 'planned' },
       { name: 'Affirmations', detail: 'Morning Glow lines', status: 'planned' },
       { name: 'Thought of the day', detail: 'Home-screen prompt', status: 'planned' },

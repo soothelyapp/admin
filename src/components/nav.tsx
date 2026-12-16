@@ -38,7 +38,7 @@ import { Logo } from '@/components/ui';
  * Website (the marketing site). The URL decides which is showing; the switch
  * remembers the last page of each.
  *
- * Desktop: a floating dark sidebar that folds to an icon rail.
+ * Desktop: an attached left sidebar (240px) that folds to an icon rail.
  * Phones: a top bar plus a horizontal page strip.
  */
 
@@ -156,7 +156,7 @@ const useSidebar = () => useHtmlPref<'open' | 'collapsed'>('sidebar', 'soothely.
 
 /* ---------------- sidebar (desktop) ---------------- */
 
-const itemBase = 'flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[13.5px] transition-colors collapsed:justify-center collapsed:px-0';
+const itemBase = 'flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13.5px] transition-colors collapsed:justify-center collapsed:px-0';
 
 function SideLink({ href, label, icon: I, active, collapsed }: Item & { active: boolean; collapsed: boolean }) {
   return (
@@ -164,9 +164,9 @@ function SideLink({ href, label, icon: I, active, collapsed }: Item & { active: 
       href={href}
       aria-current={active ? 'page' : undefined}
       title={collapsed ? label : undefined}
-      className={cn(itemBase, active ? 'bg-side-active font-semibold text-side-active-ink' : 'text-side-ink/80 hover:bg-side-hover hover:text-side-ink')}
+      className={cn(itemBase, active ? 'bg-side-active font-medium text-side-active-ink' : 'text-side-muted hover:bg-side-hover hover:text-side-ink')}
     >
-      <I size={20} weight={active ? 'fill' : 'regular'} className={cn('shrink-0', active ? '' : 'text-side-muted')} />
+      <I size={18} weight={active ? 'fill' : 'regular'} className={cn('shrink-0', active ? 'text-accent' : 'text-side-muted')} />
       <span className="truncate collapsed:sr-only">{label}</span>
     </Link>
   );
@@ -175,9 +175,9 @@ function SideLink({ href, label, icon: I, active, collapsed }: Item & { active: 
 function SideGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-side-muted collapsed:sr-only">{title}</p>
+      <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-side-muted collapsed:sr-only">{title}</p>
       <div aria-hidden className="mx-auto mb-2 hidden h-px w-8 bg-side-line collapsed:block" />
-      <div className="space-y-1">{children}</div>
+      <div className="space-y-0.5">{children}</div>
     </div>
   );
 }
@@ -191,7 +191,7 @@ function SideSearch({ onExpand, collapsed, role }: { onExpand: () => void; colla
   const pages = forRole(ALL_PAGES, role) as (Item & { ws: Workspace })[];
   const results = query ? pages.filter((p) => `${p.label} ${WORKSPACES[p.ws].label}`.toLowerCase().includes(query)) : [];
 
-  // Ctrl/⌘+K or "/" focuses search from anywhere.
+  // Ctrl/Cmd+K or "/" focuses search from anywhere.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
@@ -221,13 +221,13 @@ function SideSearch({ onExpand, collapsed, role }: { onExpand: () => void; colla
         }}
         title="Search"
         aria-label="Search pages"
-        className={cn(itemBase, 'hidden text-side-ink/80 hover:bg-side-hover collapsed:flex')}
+        className={cn(itemBase, 'hidden text-side-muted hover:bg-side-hover hover:text-side-ink collapsed:flex')}
       >
-        <MagnifyingGlass size={20} className="text-side-muted" />
+        <MagnifyingGlass size={18} className="text-side-muted" />
       </button>
 
-      <label className="flex h-10 items-center gap-2 rounded-lg border border-side-line bg-side-hover px-3 transition-colors focus-within:border-side-active-ink/60 collapsed:hidden">
-        <MagnifyingGlass size={16} className="shrink-0 text-side-muted" />
+      <label className="flex h-8 items-center gap-2 rounded-md border border-side-line bg-bg px-2.5 transition-colors focus-within:border-accent collapsed:hidden">
+        <MagnifyingGlass size={15} className="shrink-0 text-side-muted" />
         <input
           ref={inputRef}
           value={q}
@@ -255,20 +255,20 @@ function SideSearch({ onExpand, collapsed, role }: { onExpand: () => void; colla
           role="combobox"
           aria-expanded={results.length > 0}
           aria-controls="side-search-results"
-          className="min-w-0 flex-1 bg-transparent text-[13.5px] text-side-ink outline-none placeholder:text-side-muted"
+          className="min-w-0 flex-1 bg-transparent text-[13px] text-side-ink outline-none placeholder:text-side-muted"
         />
-        <kbd className="hidden rounded border border-side-line px-1.5 text-[10.5px] text-side-muted lg:block">Ctrl K</kbd>
+        <kbd className="kbd hidden lg:block">Ctrl K</kbd>
       </label>
 
       {query ? (
-        <ul id="side-search-results" role="listbox" className="mt-2 space-y-1 collapsed:hidden">
+        <ul id="side-search-results" role="listbox" className="mt-1.5 space-y-0.5 collapsed:hidden">
           {results.map((p, i) => (
             <li key={p.href} role="option" aria-selected={i === sel}>
               <button
                 type="button"
                 onMouseEnter={() => setSel(i)}
                 onClick={() => go(p.href)}
-                className={cn(itemBase, i === sel ? 'bg-side-hover text-side-ink' : 'text-side-ink/80')}
+                className={cn(itemBase, i === sel ? 'bg-side-hover text-side-ink' : 'text-side-muted')}
               >
                 <p.icon size={18} className="shrink-0 text-side-muted" />
                 <span className="flex-1 truncate text-left">{p.label}</span>
@@ -276,7 +276,7 @@ function SideSearch({ onExpand, collapsed, role }: { onExpand: () => void; colla
               </button>
             </li>
           ))}
-          {results.length === 0 ? <li className="px-3 py-2 text-[13px] text-side-muted">No pages match “{q.trim()}”.</li> : null}
+          {results.length === 0 ? <li className="px-2.5 py-2 text-[13px] text-side-muted">No pages match “{q.trim()}”.</li> : null}
         </ul>
       ) : null}
     </div>
@@ -284,16 +284,17 @@ function SideSearch({ onExpand, collapsed, role }: { onExpand: () => void; colla
 }
 
 export function Sidebar({ email, role, websiteUrl, logout }: { email: string; role: Role; websiteUrl?: string; logout: () => Promise<void> }) {
-  const { pathname, current } = useWorkspace();
+  const { pathname, current, switchTo } = useWorkspace();
   const [sidebar, toggleSidebar] = useSidebar();
+  const [theme, toggleTheme] = useTheme();
   const collapsed = sidebar === 'collapsed';
   const expand = () => {
     if (document.documentElement.dataset.sidebar === 'collapsed') toggleSidebar();
   };
 
   return (
-    <aside className="sticky top-0 hidden h-dvh shrink-0 p-3 pr-0 md:block">
-      <div className="relative flex h-full w-60 flex-col rounded-2xl 2xl:w-64 bg-side text-side-ink shadow-side transition-[width] duration-200 ease-out collapsed:w-[72px]">
+    <aside className="sticky top-0 hidden h-dvh shrink-0 md:block">
+      <div className="relative flex h-full w-60 flex-col border-r border-side-line bg-side text-side-ink transition-[width] duration-200 ease-out collapsed:w-[68px]">
         {/* Collapse handle on the panel edge */}
         <button
           type="button"
@@ -301,23 +302,55 @@ export function Sidebar({ email, role, websiteUrl, logout }: { email: string; ro
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-expanded={!collapsed}
           title={collapsed ? 'Expand' : 'Collapse'}
-          className="absolute -right-3 top-7 z-10 grid size-6 place-items-center rounded-full border border-line bg-surface text-muted shadow-card transition-colors hover:text-ink"
+          className="absolute -right-3 top-4 z-10 grid size-6 place-items-center rounded-full border border-line bg-surface text-muted transition-colors hover:text-ink"
         >
           <CaretLeft size={12} weight="bold" className="transition-transform collapsed:rotate-180" />
         </button>
 
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-3 px-4 pb-4 pt-5 collapsed:justify-center collapsed:px-0" aria-label="Soothely admin home">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white ring-1 ring-side-line">
-            <Logo height={20} />
+        <Link
+          href="/"
+          className="flex h-14 shrink-0 items-center gap-2.5 border-b border-side-line px-4 collapsed:justify-center collapsed:px-0"
+          aria-label="Soothely admin home"
+        >
+          <span className="grid size-8 shrink-0 place-items-center rounded-md border border-side-line bg-white">
+            <Logo height={18} />
           </span>
-          <span className="min-w-0 leading-tight collapsed:sr-only">
-            <span className="block text-[16px] font-semibold tracking-tight">Soothely</span>
-            <span className="block text-[11.5px] text-side-muted">Admin</span>
+          <span className="flex min-w-0 items-baseline gap-1.5 collapsed:sr-only">
+            <span className="text-[15px] font-semibold tracking-tight text-side-ink">Soothely</span>
+            <span className="text-[11.5px] font-medium text-side-muted">Admin</span>
           </span>
         </Link>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden px-3 pb-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto overflow-x-hidden px-3 py-3">
+          {/* Workspace switch */}
+          <nav
+            aria-label="Workspace"
+            className="grid grid-cols-2 gap-0.5 rounded-md border border-side-line bg-bg p-0.5 collapsed:grid-cols-1"
+          >
+            {(Object.keys(WORKSPACES) as Workspace[]).map((w) => {
+              const W = WORKSPACES[w];
+              const on = w === current;
+              return (
+                <Link
+                  key={w}
+                  href={W.home}
+                  onClick={switchTo(w)}
+                  aria-current={on ? 'page' : undefined}
+                  title={collapsed ? W.label : undefined}
+                  aria-label={collapsed ? W.label : undefined}
+                  className={cn(
+                    'flex h-7 items-center justify-center gap-1.5 rounded-[5px] px-2 text-[12.5px] font-medium transition-colors collapsed:h-8 collapsed:px-0',
+                    on ? 'border border-line bg-surface text-ink' : 'border border-transparent text-muted hover:text-ink',
+                  )}
+                >
+                  <W.icon size={15} weight={on ? 'fill' : 'regular'} className={cn('shrink-0', on ? 'text-accent' : 'text-muted')} />
+                  <span className="truncate collapsed:sr-only">{W.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
           <SideSearch onExpand={expand} collapsed={collapsed} role={role} />
 
           <nav aria-label={WORKSPACES[current].label} className="space-y-4">
@@ -350,77 +383,76 @@ export function Sidebar({ email, role, websiteUrl, logout }: { email: string; ro
             )}
           </nav>
 
-          {/* Bottom: preferences, then the signed-in admin */}
-          <div className="space-y-1 border-t border-side-line pt-3 empty:hidden">
+          {/* Bottom: live site link, theme, and signed-in admin */}
+          <div className="mt-auto space-y-2 border-t border-side-line pt-3">
             {current === 'website' && websiteUrl ? (
-              <a href={websiteUrl} target="_blank" rel="noreferrer" title={collapsed ? 'Open live site' : undefined} className={cn(itemBase, 'text-side-ink/80 hover:bg-side-hover hover:text-side-ink')}>
-                <ArrowSquareOut size={20} className="shrink-0 text-side-muted" />
+              <a
+                href={websiteUrl}
+                target="_blank"
+                rel="noreferrer"
+                title={collapsed ? 'Open live site' : undefined}
+                className={cn(itemBase, 'text-side-muted hover:bg-side-hover hover:text-side-ink')}
+              >
+                <ArrowSquareOut size={18} className="shrink-0 text-side-muted" />
                 <span className="truncate collapsed:sr-only">Open live site</span>
               </a>
             ) : null}
-          </div>
 
-          <div className="mt-auto flex items-center gap-2.5 rounded-xl bg-side-hover p-2 collapsed:justify-center collapsed:bg-transparent collapsed:p-0">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-side-active text-[12px] font-semibold text-side-active-ink collapsed:hidden">
-              {initials(email)}
-            </span>
-            <span className="min-w-0 flex-1 leading-tight collapsed:hidden">
-              <span className="block text-[13px] font-medium">Admin</span>
-              <span className="block truncate text-[11.5px] text-side-muted">{email}</span>
-            </span>
-            <form action={logout}>
-              <button
-                type="submit"
-                aria-label="Sign out"
-                title="Sign out"
-                className="grid size-9 place-items-center rounded-lg text-side-muted transition-colors hover:bg-side-hover hover:text-side-ink collapsed:size-10"
-              >
-                <SignOut size={18} />
-              </button>
-            </form>
+            {/* Theme toggle */}
+            <div role="group" aria-label="Theme" className="grid grid-cols-2 gap-0.5 rounded-md border border-side-line bg-bg p-0.5 collapsed:hidden">
+              {(['light', 'dark'] as const).map((t) => {
+                const on = theme === t;
+                const I = t === 'light' ? Sun : Moon;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={on ? undefined : toggleTheme}
+                    className={cn(
+                      'flex h-7 items-center justify-center gap-1.5 rounded-[5px] text-[12.5px] font-medium transition-colors',
+                      on ? 'border border-line bg-surface text-ink' : 'border border-transparent text-muted hover:text-ink',
+                    )}
+                  >
+                    <I size={14} weight={on ? 'bold' : 'regular'} />
+                    {t === 'light' ? 'Light' : 'Dark'}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+              className={cn(itemBase, 'hidden text-side-muted hover:bg-side-hover hover:text-side-ink collapsed:flex')}
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+
+            <div className="flex items-center gap-2 rounded-md border border-side-line bg-bg p-1.5 collapsed:justify-center collapsed:border-transparent collapsed:bg-transparent collapsed:p-0">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full border border-side-line bg-surface text-[11px] font-semibold text-side-ink collapsed:hidden">
+                {initials(email)}
+              </span>
+              <span className="min-w-0 flex-1 leading-tight collapsed:hidden">
+                <span className="block text-[12.5px] font-medium text-side-ink">Admin</span>
+                <span className="block truncate text-[11px] text-side-muted">{email}</span>
+              </span>
+              <form action={logout}>
+                <button
+                  type="submit"
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="grid size-8 place-items-center rounded-md text-side-muted transition-colors hover:bg-side-hover hover:text-side-ink"
+                >
+                  <SignOut size={18} />
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
     </aside>
-  );
-}
-
-/* ---------------- dashboard corner (desktop): workspace + theme ---------------- */
-
-const segBox = 'flex items-center gap-0.5 rounded-lg border border-line bg-surface p-1 shadow-card';
-const segItem = (on: boolean) =>
-  cn('flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition-colors', on ? 'bg-accent/10 text-accent-text' : 'text-muted hover:bg-surface-2 hover:text-ink');
-
-export function CornerBar() {
-  const { current, switchTo } = useWorkspace();
-  const [theme, toggleTheme] = useTheme();
-  return (
-    <div className="mb-5 hidden items-center gap-2 md:flex">
-      <nav aria-label="Workspace" className={segBox}>
-        {(Object.keys(WORKSPACES) as Workspace[]).map((w) => {
-          const W = WORKSPACES[w];
-          const on = w === current;
-          return (
-            <Link key={w} href={W.home} onClick={switchTo(w)} aria-current={on ? 'page' : undefined} className={segItem(on)}>
-              <W.icon size={16} weight={on ? 'bold' : 'regular'} />
-              {W.label}
-            </Link>
-          );
-        })}
-      </nav>
-      <div role="group" aria-label="Theme" className={segBox}>
-        {(['light', 'dark'] as const).map((t) => {
-          const on = theme === t;
-          const I = t === 'light' ? Sun : Moon;
-          return (
-            <button key={t} type="button" aria-pressed={on} onClick={on ? undefined : toggleTheme} className={segItem(on)}>
-              <I size={16} weight={on ? 'bold' : 'regular'} />
-              {t === 'light' ? 'Light' : 'Dark'}
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 
@@ -470,9 +502,9 @@ function AccountMenu({ email, logout }: { email: string; logout: () => Promise<v
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Account: ${email}`}
-        className="flex h-9 items-center gap-2 rounded-md pl-1 pr-2 transition-colors hover:bg-surface-2"
+        className="flex h-10 items-center gap-1.5 rounded-md pl-1.5 pr-2 transition-colors hover:bg-surface-2"
       >
-        <span className="grid size-7 place-items-center rounded-full bg-accent/12 text-[11px] font-semibold text-accent-text">{initials(email)}</span>
+        <span className="grid size-7 place-items-center rounded-full border border-line bg-surface-2 text-[11px] font-semibold text-ink">{initials(email)}</span>
         <CaretDown size={12} weight="bold" className="text-muted" />
       </button>
       {open ? (
@@ -482,7 +514,7 @@ function AccountMenu({ email, logout }: { email: string; logout: () => Promise<v
             <p className="truncate text-[13px] font-medium">{email}</p>
           </div>
           <form action={logout}>
-            <button type="submit" role="menuitem" className="flex h-9 w-full items-center gap-2.5 rounded-md px-3 text-[13px] text-ink hover:bg-surface-2">
+            <button type="submit" role="menuitem" className="flex h-10 w-full items-center gap-2.5 rounded-md px-3 text-[13px] text-ink hover:bg-surface-2">
               <SignOut size={16} className="text-muted" />
               Sign out
             </button>
@@ -496,12 +528,14 @@ function AccountMenu({ email, logout }: { email: string; logout: () => Promise<v
 export function Topbar({ email, logout }: { email: string; logout: () => Promise<void> }) {
   const { current, switchTo } = useWorkspace();
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-line bg-surface px-3 md:hidden">
-      <Link href="/" className="flex items-center gap-2 rounded-md pr-1" aria-label="Soothely admin home">
-        <Logo height={28} />
+    <header className="sticky top-0 z-40 flex h-14 items-center gap-2.5 border-b border-line bg-surface px-3 md:hidden">
+      <Link href="/" className="flex h-10 items-center gap-2 rounded-md pr-1" aria-label="Soothely admin home">
+        <span className="grid size-8 place-items-center rounded-md border border-line bg-white">
+          <Logo height={18} />
+        </span>
       </Link>
 
-      <nav aria-label="Workspace" className="flex items-center rounded-md bg-surface-2 p-0.5">
+      <nav aria-label="Workspace" className="flex items-center rounded-md border border-line bg-bg p-0.5">
         {(Object.keys(WORKSPACES) as Workspace[]).map((w) => {
           const W = WORKSPACES[w];
           const on = w === current;
@@ -512,18 +546,18 @@ export function Topbar({ email, logout }: { email: string; logout: () => Promise
               onClick={switchTo(w)}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'flex h-8 items-center gap-1.5 rounded-[5px] px-3 text-[13px] font-medium transition-colors',
-                on ? 'bg-surface text-ink shadow-card' : 'text-muted hover:text-ink',
+                'flex h-9 items-center gap-1.5 rounded-[5px] px-2.5 text-[13px] font-medium transition-colors',
+                on ? 'border border-line bg-surface text-ink' : 'border border-transparent text-muted hover:text-ink',
               )}
             >
-              <W.icon size={15} weight={on ? 'bold' : 'regular'} />
+              <W.icon size={15} weight={on ? 'fill' : 'regular'} className={on ? 'text-accent' : 'text-muted'} />
               {W.label}
             </Link>
           );
         })}
       </nav>
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex items-center gap-0.5">
         <ThemeToggle />
         <AccountMenu email={email} logout={logout} />
       </div>
@@ -542,7 +576,7 @@ export function MobileNav({ role }: { role: Role }) {
   }, [pathname]);
 
   return (
-    <nav data-mobile-nav aria-label={WORKSPACES[current].label} className="sticky top-14 z-30 flex gap-1 overflow-x-auto border-b border-line bg-surface px-2 py-2 md:hidden">
+    <nav data-mobile-nav aria-label={WORKSPACES[current].label} className="sticky top-14 z-30 flex gap-1 overflow-x-auto border-b border-line bg-surface px-3 py-1.5 md:hidden">
       {items.map(({ href, label, icon: I }) => {
         const active = isActive(pathname, href);
         return (
@@ -551,11 +585,11 @@ export function MobileNav({ role }: { role: Role }) {
             href={href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3 text-[13px]',
-              active ? 'bg-accent/10 font-semibold text-accent-text' : 'text-muted',
+              'flex h-10 shrink-0 items-center gap-1.5 rounded-md px-3 text-[13px] transition-colors',
+              active ? 'bg-surface-2 font-medium text-ink' : 'text-muted hover:text-ink',
             )}
           >
-            <I size={15} weight={active ? 'fill' : 'regular'} />
+            <I size={16} weight={active ? 'fill' : 'regular'} className={active ? 'text-accent' : 'text-muted'} />
             {label}
           </Link>
         );

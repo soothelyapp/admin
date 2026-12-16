@@ -18,6 +18,8 @@ npm run dev     # http://localhost:3000
 
 `NEXT_PUBLIC_SENTRY_DSN` (browser) and `SENTRY_DSN` (server, optional; falls back to the public one) turn on Sentry error reports in production. Empty = off. Errors only, with emails, tokens, cookies and query strings removed (`src/lib/sentry.ts`). Set them in Vercel's project settings.
 
+`NEXT_PUBLIC_ADMIN_GOOGLE_CLIENT_ID` (optional) enables "Continue with Google" on `/login`. Set it to the same Google OAuth client ID as the backend's `ADMIN_GOOGLE_CLIENT_ID`, and add the admin panel's URL (for example `http://localhost:3000` locally and your production admin URL) under Authorised JavaScript origins in Google Cloud.
+
 ## How sign-in works
 
 The login form posts to a Server Action, which asks the backend for a token and stores it in an httpOnly cookie. The browser never sees the token. Every page and action calls the backend from the server with that token, and the backend checks it on every request. `src/proxy.ts` only redirects signed-out visitors to `/login`.

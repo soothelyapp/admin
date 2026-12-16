@@ -20,9 +20,9 @@ const SCREEN_LABELS: Record<string, string> = {
 };
 
 const IDEAS = [
-  { title: 'Feeling the afternoon slump? 😮‍💨', body: 'A 1-minute tiny reset can turn it around.', screen: 'TinyResets' },
-  { title: 'New read just dropped 📖', body: 'A short, calming read for your break. Tap to open.', screen: 'ReadList' },
-  { title: 'Wind down with us tonight 🌙', body: 'Your evening reflection takes just 3 minutes.', screen: 'Evening' },
+  { title: 'Feeling the afternoon slump?', body: 'A 1-minute tiny reset can turn it around.', screen: 'TinyResets' },
+  { title: 'New read just dropped', body: 'A short, calming read for your break. Tap to open.', screen: 'ReadList' },
+  { title: 'Wind down with us tonight', body: 'Your evening reflection takes just 3 minutes.', screen: 'Evening' },
 ];
 
 const fmt = (iso: string) =>
@@ -45,7 +45,7 @@ function Composer({ audience, screens }: { audience: number; screens: string[] }
       >
         <div>
           <label className="label" htmlFor="n-title">Title</label>
-          <input id="n-title" name="title" required maxLength={65} value={title} onChange={(e) => setTitle(e.target.value)} className="input w-full" placeholder="New sleep story is here 🌙" />
+          <input id="n-title" name="title" required maxLength={65} value={title} onChange={(e) => setTitle(e.target.value)} className="input w-full" placeholder="New sleep story is here" />
           <p className="mt-1 text-[11px] text-muted">{title.length}/65</p>
         </div>
         <div>
@@ -84,16 +84,16 @@ function Composer({ audience, screens }: { audience: number; screens: string[] }
       </form>
 
       {/* Lock-screen preview */}
-      <div aria-hidden className="rounded-[18px] bg-gradient-to-b from-[#2a1752] to-[#5b3a9a] p-4">
-        <p className="text-center font-display text-3xl font-semibold text-white/90">9:41</p>
-        <p className="mb-4 text-center text-[11px] text-white/60">Preview</p>
-        <div className="rounded-[14px] bg-white/85 p-3 text-[#1c0e38] shadow-lg backdrop-blur">
-          <div className="mb-1 flex items-center gap-1.5 text-[11px] text-[#1c0e38]/60">
-            <span className="grid size-4 place-items-center rounded-[4px] bg-[#7c5cd6] text-[9px] font-bold text-white">S</span>
+      <div aria-hidden className="rounded-lg border border-line bg-surface-2 p-4">
+        <p className="num text-center font-display text-3xl font-semibold text-ink">9:41</p>
+        <p className="mb-4 text-center text-[11px] text-muted">Preview</p>
+        <div className="rounded-lg border border-line bg-surface p-3 text-ink">
+          <div className="mb-1 flex items-center gap-1.5 text-[11px] text-muted">
+            <span className="grid size-4 place-items-center rounded-[4px] bg-accent text-[9px] font-bold text-on-accent">S</span>
             SOOTHELY · now
           </div>
           <p className="break-words text-[13px] font-semibold">{title || 'Your title'}</p>
-          <p className="break-words text-[12px] leading-snug">{body || 'Your message shows here.'}</p>
+          <p className="break-words text-[12px] leading-snug text-muted">{body || 'Your message shows here.'}</p>
         </div>
       </div>
     </div>
@@ -124,16 +124,16 @@ export function NotificationsView({ data }: { data: PushOverview }) {
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="border-b border-line text-left text-xs text-muted">
-                <th className="px-4 py-2 font-medium">When</th>
-                <th className="px-4 py-2 font-medium">Notification</th>
-                <th className="px-4 py-2 font-medium">Opens</th>
-                <th className="px-4 py-2 text-right font-medium">Delivered</th>
+              <tr className="border-b border-line bg-surface-2 text-left text-[12px] text-muted">
+                <th className="px-4 py-2.5 font-medium">When</th>
+                <th className="px-4 py-2.5 font-medium">Notification</th>
+                <th className="px-4 py-2.5 font-medium">Opens</th>
+                <th className="px-4 py-2.5 text-right font-medium">Delivered</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {data.campaigns.map((c) => (
-                <tr key={c.id} className="align-top hover:bg-surface-2/50">
+                <tr key={c.id} className="h-11 align-top transition-colors hover:bg-surface-2">
                   <td className="num whitespace-nowrap px-4 py-2.5 text-muted">{fmt(c.createdAt)}</td>
                   <td className="px-4 py-2.5">
                     <p className="font-medium">{c.title}</p>

@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      {
+        // Google's sign-in button checks which site it is on, so this page sends its origin (never the path).
+        source: '/login',
+        headers: [{ key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }],
+      },
     ];
   },
 };

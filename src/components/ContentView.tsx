@@ -45,7 +45,7 @@ function AddTextForm({ type }: { type: ContentType }) {
     <form action={action} className="flex flex-wrap items-end gap-3 p-5">
       <div className="min-w-0 flex-1">
         <label className="label" htmlFor="new-text">New {noun}</label>
-        <input id="new-text" name="text" required maxLength={240} placeholder={`Write a ${noun}…`} className="input min-w-[220px]" />
+        <input id="new-text" name="text" required maxLength={240} placeholder={`Write a ${noun}…`} className="input w-full sm:min-w-[220px]" />
       </div>
       <button type="submit" disabled={pending} className="btn btn-primary">{pending ? 'Adding…' : `Add ${noun}`}</button>
       {state.error ? <p role="alert" className="w-full text-[13px] text-deny">{state.error}</p> : null}
@@ -67,7 +67,7 @@ function TextRow({ item }: { item: ContentItem }) {
             <form action={action} className="space-y-2">
               <textarea name="text" defaultValue={text} rows={2} maxLength={240} className="input" />
               <div className="flex items-center gap-2">
-                <button type="submit" disabled={pending} className="btn btn-sm btn-primary">{pending ? 'Saving…' : 'Save'}</button>
+                <button type="submit" disabled={pending} className="btn btn-sm">{pending ? 'Saving…' : 'Save'}</button>
                 <button type="button" onClick={() => setEditing(false)} className="btn btn-sm btn-ghost">Cancel</button>
                 {state.error ? <span className="text-[12.5px] text-deny">{state.error}</span> : null}
               </div>

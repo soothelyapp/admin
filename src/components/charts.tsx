@@ -6,10 +6,10 @@ export type Row = { key: string; label: string; n: number };
 const CELLS = 100; // one dot = 1% of answers
 const COLS = 10; // a 10×10 square
 
-/** Shade for the i-th answer (largest first): full accent fading out, so rank reads at a glance. */
+/** Shade for the i-th answer (largest first): full chart blue fading out, so rank reads at a glance. */
 function shade(i: number, count: number) {
   const opacity = count <= 1 ? 1 : 1 - (i / (count - 1)) * 0.72;
-  return `color-mix(in oklab, var(--accent) ${Math.round(opacity * 100)}%, transparent)`;
+  return `color-mix(in oklab, var(--chart) ${Math.round(opacity * 100)}%, transparent)`;
 }
 
 /** Split 100 dots across rows by largest remainder, so the dots always add up to exactly 100. */
@@ -98,10 +98,10 @@ export function BreakdownCard({
               <div key={r.key} className="relative flex h-full min-w-0 flex-1 flex-col justify-end">
                 <span className="num mb-1 text-center text-[10.5px] font-semibold text-muted">{pct(r.n, total)}</span>
                 <span
-                  className="w-full rounded-t-md"
+                  className="w-full rounded-t-[4px]"
                   style={{
                     height: `calc(${(r.n / sorted[0].n) * 100}% - 18px)`,
-                    background: `linear-gradient(to top, ${shade(i, sorted.length)}, color-mix(in oklab, ${shade(i, sorted.length)} 55%, transparent))`,
+                    background: shade(i, sorted.length),
                   }}
                 />
               </div>
@@ -118,7 +118,7 @@ export function BreakdownCard({
               </p>
               <p className="mt-1.5 truncate text-[13px] text-muted">{top.label}</p>
             </div>
-            <span className="num inline-flex h-6 shrink-0 items-center rounded-lg bg-accent/8 px-2 text-[12px] font-semibold text-accent-text">
+            <span className="num inline-flex h-6 shrink-0 items-center rounded-md bg-chart/10 px-2 text-[12px] font-semibold text-chart">
               {top.n} people
             </span>
           </div>
@@ -154,7 +154,7 @@ export function BarList({ rows, empty = 'No answers yet.' }: { rows: Row[]; empt
       <ul className="space-y-1">
         {rows.map((r) => (
           <li key={r.key} className="relative flex h-9 items-center justify-between gap-3 overflow-hidden rounded-md px-3 text-[13.5px]">
-            <span aria-hidden className="absolute inset-y-0 left-0 rounded-md bg-accent/12" style={{ width: `${(r.n / max) * 100}%` }} />
+            <span aria-hidden className="absolute inset-y-0 left-0 rounded-md bg-chart/12" style={{ width: `${(r.n / max) * 100}%` }} />
             <span className="relative min-w-0 truncate">{r.label}</span>
             <span className="num relative shrink-0">
               <span className="font-semibold">{r.n}</span>

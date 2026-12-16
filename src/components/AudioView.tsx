@@ -126,7 +126,7 @@ function TrackCell({ slot, maxBytes, storage }: { slot: AudioSlot; maxBytes: num
           {progress !== null ? `Uploading ${Math.round(progress * 100)}%` : t ? 'Replace file' : 'Upload file'}
         </button>
         {t ? (
-          <button type="button" className={t.status === 'published' ? 'btn btn-sm btn-ghost' : 'btn btn-sm btn-primary'} disabled={busy} onClick={toggle}>
+          <button type="button" className={t.status === 'published' ? 'btn btn-sm btn-ghost' : 'btn btn-sm'} disabled={busy} onClick={toggle}>
             {pending ? 'Saving…' : t.status === 'published' ? 'Unpublish' : 'Publish'}
           </button>
         ) : null}

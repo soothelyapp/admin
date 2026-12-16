@@ -98,3 +98,42 @@ export type WaitlistPageData = {
   items: WaitlistItem[];
   next: string | null;
 };
+
+export type TrendCounts = {
+  newUsers: number;
+  onboarded: number;
+  accounts: number;
+  active: number;
+  resets: number;
+  walks: number;
+  reads: number;
+  pushes: number;
+  winbackEmails: number;
+  campaignPush: number;
+  campaignPushFailed: number;
+  campaignEmail: number;
+  campaignEmailFailed: number;
+  waitlist: number;
+};
+
+export type TrendKey = keyof TrendCounts;
+
+export type TrendPoint = { day: string } & TrendCounts;
+
+export type TrendFunnel = {
+  joined: number;
+  onboarded: number;
+  account: number;
+  returned: number;
+};
+
+export type Trends = {
+  days: number;
+  from: string;
+  to: string;
+  activeSince: string | null;
+  series: TrendPoint[];
+  totals: TrendCounts;
+  previous: TrendCounts;
+  funnel: TrendFunnel;
+};
