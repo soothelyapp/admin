@@ -278,3 +278,16 @@ export async function sendEmail(_prev: FormState, form: FormData): Promise<FormS
 export async function submitEmail(_prev: FormState, form: FormData): Promise<FormState> {
   return String(form.get('intent') ?? '') === 'test' ? sendTestEmail(_prev, form) : sendEmail(_prev, form);
 }
+
+/* ---------------- Website early list (waitlist, full admins only) ---------------- */
+
+export async function removeWaitlistEntry(_prev: FormState, form: FormData): Promise<FormState> {
+  const id = String(form.get('id') ?? '').trim();
+  if (!id) return { error: 'Missing entry id.' };
+  const state = await guarded(
+    () => adminApi(`/v1/admin/waitlist/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    'Removed from the early list.',
+  );
+  revalidatePath('/waitlist');
+  return state;
+}

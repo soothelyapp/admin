@@ -21,6 +21,7 @@ import {
   SquaresFour,
   Sun,
   TextAa,
+  UsersThree,
   Waveform,
   type Icon,
 } from '@phosphor-icons/react';
@@ -66,7 +67,10 @@ const APP_MANAGE: Item[] = [
 export const forRole = (items: Item[], role: Role) => items.filter((i) => !i.adminOnly || role === 'admin');
 
 const SECTION_ICONS: Record<string, Icon> = { settings: GearSix, social: ShareNetwork, seo: MagnifyingGlass };
-const WEBSITE_ITEMS: Item[] = [{ href: '/website', label: 'Overview', icon: GlobeHemisphereWest }];
+const WEBSITE_ITEMS: Item[] = [
+  { href: '/website', label: 'Overview', icon: GlobeHemisphereWest },
+  { href: '/waitlist', label: 'Early list', icon: UsersThree },
+];
 const WEBSITE_CONTENT: Item[] = SITE_SECTIONS.map((s) => ({ href: `/website/${s.key}`, label: s.label, icon: SECTION_ICONS[s.key] ?? TextAa }));
 
 const WORKSPACES: Record<Workspace, { label: string; icon: Icon; home: string }> = {
@@ -81,7 +85,9 @@ const ALL_PAGES: (Item & { ws: Workspace })[] = [
 ];
 
 export const workspaceOf = (pathname: string): Workspace =>
-  pathname === '/website' || pathname.startsWith('/website/') ? 'website' : 'app';
+  pathname === '/website' || pathname.startsWith('/website/') || pathname === '/waitlist' || pathname.startsWith('/waitlist/')
+    ? 'website'
+    : 'app';
 
 function isActive(pathname: string, href: string) {
   if (href === '/' || href === '/website') return pathname === href;

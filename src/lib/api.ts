@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 // browser JavaScript never sees it; every call to the backend happens here.
 
 export const TOKEN_COOKIE = 'soothely_admin';
-const API_URL = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+export const API_URL = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(
@@ -84,4 +84,17 @@ export type Helpline = {
   display: string | null;
   sortOrder: number;
   isActive: boolean;
+};
+
+export type WaitlistItem = {
+  id: string;
+  email: string;
+  source: string | null;
+  createdAt: string;
+};
+
+export type WaitlistPageData = {
+  total: number;
+  items: WaitlistItem[];
+  next: string | null;
 };
