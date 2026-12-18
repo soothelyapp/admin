@@ -76,6 +76,11 @@ export type PushCampaign = {
 
 export type PushOverview = { audience: number; screens: string[]; campaigns: PushCampaign[] };
 
+export type StateOption = {
+  code: string;
+  name: string;
+};
+
 export type Helpline = {
   id: string;
   name: string;
@@ -84,6 +89,11 @@ export type Helpline = {
   display: string | null;
   sortOrder: number;
   isActive: boolean;
+  state: string | null;
+  sourceUrl: string | null;
+  verifiedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type WaitlistItem = {

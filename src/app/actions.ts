@@ -65,15 +65,45 @@ export async function addHelpline(_prev: FormState, form: FormData): Promise<For
   const name = String(form.get('name') ?? '').trim();
   const number = String(form.get('number') ?? '').replace(/[\s-]/g, '');
   const note = String(form.get('note') ?? '').trim();
+  const state = String(form.get('state') ?? '').trim() || null;
+  const display = String(form.get('display') ?? '').trim() || null;
+  const sourceUrl = String(form.get('sourceUrl') ?? '').trim() || null;
   if (!name || !number) return { error: 'Name and number are required.' };
-  return guarded(
-    () => adminApi('/v1/admin/helplines', { method: 'POST', body: { name, number, note, sortOrder: 50 } }),
+  const result = await guarded(
+    () =>
+      adminApi('/v1/admin/helplines', {
+        method: 'POST',
+        body: {
+          name,
+          number,
+          note,
+          display,
+          state,
+          sourceUrl,
+          sortOrder: 50,
+          ...(state ? { verified: false } : {}),
+        },
+      }),
     `${name} added. The app shows it on next launch.`,
   );
+  revalidatePath('/helplines');
+  return result;
 }
 
 export async function setHelplineActive(id: string, isActive: boolean) {
-  await guarded(() => adminApi(`/v1/admin/helplines/${id}`, { method: 'PATCH', body: { isActive } }), 'Saved');
+  await guarded(
+    () => adminApi(`/v1/admin/helplines/${encodeURIComponent(id)}`, { method: 'PATCH', body: { isActive } }),
+    'Saved',
+  );
+  revalidatePath('/helplines');
+}
+
+export async function setHelplineVerified(id: string, verified: boolean) {
+  await guarded(
+    () => adminApi(`/v1/admin/helplines/${encodeURIComponent(id)}`, { method: 'PATCH', body: { verified } }),
+    'Saved',
+  );
+  revalidatePath('/helplines');
 }
 
 export async function sendNotification(_prev: FormState, form: FormData): Promise<FormState> {
