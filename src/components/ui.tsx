@@ -6,7 +6,7 @@ import { CheckCircle, Info, Warning, WarningCircle } from '@phosphor-icons/react
 import { cn } from '@/lib/format';
 import { CountUp } from '@/components/count-up';
 
-/** The Sooth brand mark — small version (no blush lines), for the sidebar, top bar and headers. */
+/** The Soothe brand mark — small version (no blush lines), for the sidebar, top bar and headers. */
 export function Logo({ height = 28, className }: { height?: number; className?: string }) {
   // Brand kit small-mark artwork is 1403.5×842.9.
   const width = Math.round((height * 14035) / 8429);
