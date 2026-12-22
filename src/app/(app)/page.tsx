@@ -38,13 +38,13 @@ export default async function OverviewPage({
 
   const n = (key: string) => scalar(key)?.value;
   const installs = n('installs');
-  // Share of all installs, as a whole percent. Only real ratios: the backend has no previous period to compare against.
+  // Share of all app users, as a whole percent. Only real ratios: the backend has no previous period to compare against.
   const share = (v?: number) => (v != null && installs ? `${Math.round((v / installs) * 100)}%` : undefined);
   const totals = [
-    { key: 'installs', label: 'App installs', value: n('installs') ?? '-', badge: n('new7') ? `+${n('new7')}` : undefined, badgeIcon: ArrowUpRight, badgeTitle: 'New installs in the last 7 days', countUp: true },
-    { key: 'onboarded', label: 'Finished onboarding', value: n('onboarded') ?? '-', badge: share(n('onboarded')), badgeTitle: 'Of all installs', countUp: true },
-    { key: 'new7', label: 'New, last 7 days', value: n('new7') ?? '-', badge: share(n('new7')), badgeTitle: 'Of all installs', countUp: true },
-    { key: 'active7', label: 'Opened, last 7 days', value: n('active7') ?? '-', badge: share(n('active7')), badgeTitle: 'Of all installs', countUp: true },
+    { key: 'installs', label: 'App users', value: n('installs') ?? '-', badge: n('new7') ? `+${n('new7')}` : undefined, badgeIcon: ArrowUpRight, badgeTitle: 'New app users in the last 7 days', countUp: true },
+    { key: 'onboarded', label: 'Finished onboarding', value: n('onboarded') ?? '-', badge: share(n('onboarded')), badgeTitle: 'Of all app users', countUp: true },
+    { key: 'new7', label: 'New, last 7 days', value: n('new7') ?? '-', badge: share(n('new7')), badgeTitle: 'Of all app users', countUp: true },
+    { key: 'active7', label: 'Opened, last 7 days', value: n('active7') ?? '-', badge: share(n('active7')), badgeTitle: 'Of all app users', countUp: true },
   ];
   const charts = ['goal', 'look', 'voice', 'appearance'].map(breakdown).filter(Boolean) as Extract<Metric, { kind: 'breakdown' }>[];
 
@@ -115,7 +115,7 @@ export default async function OverviewPage({
                 <p className="text-[13.5px] font-medium">{label}</p>
                 <p className="text-[13.5px] tabular-nums">
                   {n(key) ?? '-'}
-                  {share(n(key)) ? <span className="ml-2 text-[13px] text-muted">{share(n(key))} of installs</span> : null}
+                  {share(n(key)) ? <span className="ml-2 text-[13px] text-muted">{share(n(key))} of app users</span> : null}
                 </p>
               </li>
             ))}
