@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { TOKEN_COOKIE, ApiError, adminApi, api } from '@/lib/api';
+import { parseFeeling } from '@/lib/feelings';
 
 export type FormState = { error?: string; ok?: string };
 
@@ -166,8 +167,10 @@ export async function addText(type: ContentType, _prev: FormState, form: FormDat
   const text = String(form.get('text') ?? '').trim();
   if (!text) return { error: 'Write the text first.' };
   if (text.length > 240) return { error: 'Keep it to 240 characters.' };
+  const feeling = type === 'thought' ? parseFeeling(form.get('feeling')) : undefined;
+  const data = feeling ? { text, feeling } : { text };
   const state = await guarded(
-    () => adminApi('/v1/admin/content', { method: 'POST', body: { type, status: 'published', data: { text } } }),
+    () => adminApi('/v1/admin/content', { method: 'POST', body: { type, status: 'published', data } }),
     'Added and published.',
   );
   revalidateContent();
@@ -179,7 +182,9 @@ export async function editText(id: string, _prev: FormState, form: FormData): Pr
   const text = String(form.get('text') ?? '').trim();
   if (!text) return { error: 'Text cannot be empty.' };
   if (text.length > 240) return { error: 'Keep it to 240 characters.' };
-  const state = await guarded(() => adminApi(`/v1/admin/content/${id}`, { method: 'PATCH', body: { data: { text } } }), 'Saved.');
+  const feeling = parseFeeling(form.get('feeling'));
+  const data = feeling ? { text, feeling } : { text };
+  const state = await guarded(() => adminApi(`/v1/admin/content/${id}`, { method: 'PATCH', body: { data } }), 'Saved.');
   revalidateContent();
   return state;
 }

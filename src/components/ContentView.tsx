@@ -1,8 +1,9 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { startTransition, useActionState, useState } from 'react';
 import { addText, editText, saveRead, setContentStatus, type FormState } from '@/app/actions';
 import { Badge, Section, type Tone } from '@/components/ui';
+import { FEELING_LABELS, FEELINGS, parseFeeling, type Feeling } from '@/lib/feelings';
 
 export type ContentType = 'read' | 'thought' | 'affirmation';
 export type ContentItem = {
@@ -39,14 +40,40 @@ function StatusControls({ item }: { item: ContentItem }) {
 /* ---------------- Thoughts & affirmations ---------------- */
 
 function AddTextForm({ type }: { type: ContentType }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(addText.bind(null, type), {});
+  const [text, setText] = useState('');
+  const [feeling, setFeeling] = useState('');
+  const [state, action, pending] = useActionState<FormState, FormData>(async (prev, form) => {
+    const res = await addText(type, prev, form);
+    if (res.ok) setText('');
+    return res;
+  }, {});
   const noun = type === 'thought' ? 'thought' : 'affirmation';
   return (
-    <form action={action} className="flex flex-wrap items-end gap-3 p-5">
+    // onSubmit, not action: React resets a form after its action, which would put Feeling
+    // back to "Any feeling" and save the next thought under the wrong one.
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        startTransition(() => action(form));
+      }}
+      className="flex flex-wrap items-end gap-3 p-5"
+    >
       <div className="min-w-0 flex-1">
         <label className="label" htmlFor="new-text">New {noun}</label>
-        <input id="new-text" name="text" required maxLength={240} placeholder={`Write a ${noun}…`} className="input w-full sm:min-w-[220px]" />
+        <input id="new-text" name="text" value={text} onChange={(e) => setText(e.target.value)} required maxLength={240} placeholder={`Write a ${noun}…`} className="input w-full sm:min-w-[220px]" />
       </div>
+      {type === 'thought' ? (
+        <div className="w-full sm:w-44">
+          <label className="label" htmlFor="new-feeling">Feeling</label>
+          <select id="new-feeling" name="feeling" value={feeling} onChange={(e) => setFeeling(e.target.value)} className="input">
+            <option value="">Any feeling</option>
+            {FEELINGS.map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </select>
+        </div>
+      ) : null}
       <button type="submit" disabled={pending} className="btn btn-primary">{pending ? 'Adding…' : `Add ${noun}`}</button>
       {state.error ? <p role="alert" className="w-full text-[13px] text-deny">{state.error}</p> : null}
       {state.ok ? <p className="w-full text-[13px] text-allow">{state.ok}</p> : null}
@@ -56,8 +83,17 @@ function AddTextForm({ type }: { type: ContentType }) {
 
 function TextRow({ item }: { item: ContentItem }) {
   const [editing, setEditing] = useState(false);
-  const [state, action, pending] = useActionState<FormState, FormData>(editText.bind(null, item.id), {});
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    async (prev, form) => {
+      const res = await editText(item.id, prev, form);
+      if (res.ok) setEditing(false);
+      return res;
+    },
+    {},
+  );
   const text = String(item.data.text ?? '');
+  const isThought = item.type === 'thought';
+  const feeling = isThought ? parseFeeling(item.data.feeling) : undefined;
   return (
     <div className="px-5 py-3.5">
       <div className="flex items-start gap-3">
@@ -66,6 +102,17 @@ function TextRow({ item }: { item: ContentItem }) {
           {editing ? (
             <form action={action} className="space-y-2">
               <textarea name="text" defaultValue={text} rows={2} maxLength={240} className="input" />
+              {isThought ? (
+                <div className="max-w-[200px]">
+                  <label className="label" htmlFor={`feeling-${item.id}`}>Feeling</label>
+                  <select id={`feeling-${item.id}`} name="feeling" defaultValue={feeling ?? ''} className="input">
+                    <option value="">Any feeling</option>
+                    {FEELINGS.map(([key, label]) => (
+                      <option key={key} value={key}>{label}</option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
               <div className="flex items-center gap-2">
                 <button type="submit" disabled={pending} className="btn btn-sm">{pending ? 'Saving…' : 'Save'}</button>
                 <button type="button" onClick={() => setEditing(false)} className="btn btn-sm btn-ghost">Cancel</button>
@@ -73,7 +120,10 @@ function TextRow({ item }: { item: ContentItem }) {
               </div>
             </form>
           ) : (
-            <p className="text-[14px] leading-relaxed">{text}</p>
+            <div className="space-y-1">
+              <p className="text-[14px] leading-relaxed">{text}</p>
+              {isThought ? <Badge tone="neutral">{feeling ? FEELING_LABELS[feeling] : 'Any feeling'}</Badge> : null}
+            </div>
           )}
         </div>
         {!editing ? (
@@ -163,6 +213,7 @@ function ReadRow({ item }: { item: ContentItem }) {
 
 export function ContentView({ type, items }: { type: ContentType; items: ContentItem[] }) {
   const [adding, setAdding] = useState(false);
+  const [feelingFilter, setFeelingFilter] = useState<'all' | 'any' | Feeling>('all');
   const published = items.filter((i) => i.status === 'published').length;
 
   if (type === 'read') {
@@ -183,16 +234,65 @@ export function ContentView({ type, items }: { type: ContentType; items: Content
     );
   }
 
-  const noun = type === 'thought' ? 'Thoughts' : 'Affirmations';
+  const isThought = type === 'thought';
+  const noun = isThought ? 'Thoughts' : 'Affirmations';
+  const counts = isThought
+    ? items.reduce<Record<'any' | Feeling, number>>(
+        (acc, item) => {
+          const f = parseFeeling(item.data.feeling) ?? 'any';
+          acc[f] += 1;
+          return acc;
+        },
+        { angry: 0, anxious: 0, sad: 0, lonely: 0, overwhelmed: 0, any: 0 },
+      )
+    : null;
+  const visibleItems = isThought && feelingFilter !== 'all'
+    ? items.filter((item) => (parseFeeling(item.data.feeling) ?? 'any') === feelingFilter)
+    : items;
+
+  const filterButtons: { key: 'all' | 'any' | Feeling; label: string; count: number }[] = counts
+    ? [
+        { key: 'all', label: 'All', count: items.length },
+        ...FEELINGS.map(([key, label]) => ({ key, label, count: counts[key] })),
+        { key: 'any', label: 'Any feeling', count: counts.any },
+      ]
+    : [];
+
   return (
     <div className="space-y-5">
-      <Section title={`Add ${type === 'thought' ? 'a thought' : 'an affirmation'}`}>
+      <Section title={`Add ${isThought ? 'a thought' : 'an affirmation'}`}>
         <AddTextForm type={type} />
       </Section>
-      <Section title={noun} description={`${published} published · ${items.length} total`}>
+      <Section
+        title={noun}
+        description={
+          isThought
+            ? `The app shows thoughts for the feeling someone picked today, plus Any feeling ones. · ${published} published · ${items.length} total`
+            : `${published} published · ${items.length} total`
+        }
+      >
+        {isThought ? (
+          <div className="flex flex-wrap gap-2 border-b border-line px-5 py-3">
+            {filterButtons.map((f) => {
+              const active = feelingFilter === f.key;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFeelingFilter(f.key)}
+                  className={active ? 'btn btn-sm border-accent bg-surface-2 text-ink' : 'btn btn-sm'}
+                >
+                  {f.label} <span className="num text-muted">({f.count})</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
         <div className="divide-y divide-line">
-          {items.map((i) => <TextRow key={i.id} item={i} />)}
+          {visibleItems.map((i) => <TextRow key={i.id} item={i} />)}
           {items.length === 0 ? <p className="px-5 py-10 text-center text-muted">No {noun.toLowerCase()} yet.</p> : null}
+          {items.length > 0 && visibleItems.length === 0 ? <p className="px-5 py-10 text-center text-muted">No thoughts for this feeling.</p> : null}
         </div>
       </Section>
     </div>
