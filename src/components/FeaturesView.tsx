@@ -33,7 +33,7 @@ const GROUPS: Group[] = [
       { name: 'Reads', detail: 'Short articles library', status: 'planned' },
       { name: 'Affirmations', detail: 'Morning Glow lines', status: 'planned' },
       { name: 'Thought of the day', detail: 'Home-screen prompt', status: 'planned' },
-      { name: 'Audio journeys', detail: 'The 10-minute resets', status: 'planned' },
+      { name: 'Audio journeys', detail: 'The guided resets', status: 'planned' },
     ],
   },
   {
