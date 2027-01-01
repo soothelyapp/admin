@@ -48,7 +48,11 @@ export const sentryOptions = (dsn: string | undefined) => ({
   dsn,
   enabled: !!dsn && process.env.NODE_ENV === 'production',
   environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || process.env.VERCEL_ENV || 'production',
-  sendDefaultPii: false,
+  // Sentry 11 dropped sendDefaultPii and collects by default, the visitor's IP included; all of it is off here.
+  dataCollection: {
+    userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false,
+    databaseQueryData: false, stackFrameVariables: false,
+  },
   tracesSampleRate: 0,
   maxBreadcrumbs: 40,
   beforeSend: scrubEvent,
